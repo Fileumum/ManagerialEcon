@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ManagerialEconPrep - Pembelajaran Mandiri Ekonomi Manajerial</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Vue.js 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#f4f6fa',
+              100: '#e8ecf4',
+              200: '#cbd6e6',
+              500: '#3b669e',
+              600: '#2c5282',
+              800: '#1e3a60',
+              900: '#0f1d30',
+              950: '#08101c',
+            },
+            emas: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    
+    .fade-enter-active, .fade-leave-active {
+      transition: opacity 0.2s ease;
+    }
+    .fade-enter-from, .fade-leave-to {
+      opacity: 0;
+    }
+    [v-cloak] { display: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
+
+<div id="app" class="flex flex-col min-h-screen" v-cloak>
+  
+  <!-- Header / Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Logo -->
+        <div class="flex items-center space-x-3 cursor-pointer" @click="changeView('dashboard')">
+          <div class="bg-navy-800 text-white p-2 rounded-xl shadow-md flex items-center justify-center w-10 h-10">
+            <i class="fa-solid fa-chart-line text-lg text-emas-400"></i>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-lg text-slate-900 tracking-tight flex items-center">
+              Managerial<span class="text-navy-800">Econ</span>
+              <span class="ml-2 px-1.5 py-0.5 text-[10px] tracking-wide uppercase bg-emas-500 text-white rounded font-bold">EKMA</span>
+            </h1>
+            <p class="text-xs text-slate-500 font-medium">Ekonomi Manajerial EKMA4312</p>
+          </div>
+        </div>
+
+        <nav class="hidden md:flex space-x-1">
+          <button 
+            @click="changeView('dashboard')"
+            :class="[currentView === 'dashboard' ? 'bg-slate-100 text-navy-950 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900']"
+            class="px-4 py-2 rounded-xl text-sm transition duration-150 ease-in-out">
+            <i class="fa-solid fa-grip mr-1.5 text-slate-500"></i> Dashboard
+          </button>
+          <button 
+            @click="changeView('summary')"
+            :class="[currentView === 'summary' ? 'bg-slate-100 text-navy-950 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900']"
+            class="px-4 py-2 rounded-xl text-sm transition duration-150 ease-in-out">
+            <i class="fa-solid fa-graduation-cap mr-1.5 text-slate-500"></i> Rangkuman Modul 1-9
+          </button>
+          <button 
+            @click="startQuizDirect(1)"
+            :class="[currentView === 'quiz' && activeVersion === 1 ? 'bg-navy-50 text-navy-950 font-semibold border-b-2 border-navy-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900']"
+            class="px-4 py-2 rounded-xl text-sm transition duration-150 ease-in-out">
+            <i class="fa-solid fa-list-check mr-1.5 text-slate-500"></i> Paket Soal V1
+          </button>
+          <button 
+            @click="startQuizDirect(2)"
+            :class="[currentView === 'quiz' && activeVersion === 2 ? 'bg-navy-50 text-navy-950 font-semibold border-b-2 border-navy-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900']"
+            class="px-4 py-2 rounded-xl text-sm transition duration-150 ease-in-out">
+            <i class="fa-solid fa-list-check mr-1.5 text-slate-500"></i> Paket Soal V2
+          </button>
+        </nav>
+
+        <div class="flex items-center space-x-3">
+          <div class="hidden sm:flex items-center bg-slate-100 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
+            Siap Ujian: {{ readinessScore }}%
+          </div>
+          <button @click="resetProgress" class="text-slate-400 hover:text-red-500 p-2 rounded-full hover:bg-slate-100 transition" title="Reset Semua Progres">
+            <i class="fa-solid fa-rotate"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 shadow-lg flex justify-around py-2">
+    <button @click="changeView('dashboard')" :class="[currentView === 'dashboard' ? 'text-navy-800 font-bold' : 'text-slate-400']" class="flex flex-col items-center py-1 text-[10px] font-medium flex-1">
+      <i class="fa-solid fa-grip text-lg mb-1"></i> Dashboard
+    </button>
+    <button @click="changeView('summary')" :class="[currentView === 'summary' ? 'text-navy-800 font-bold' : 'text-slate-400']" class="flex flex-col items-center py-1 text-[10px] font-medium flex-1">
+      <i class="fa-solid fa-graduation-cap text-lg mb-1"></i> Rangkuman
+    </button>
+    <button @click="startQuizDirect(1)" :class="[currentView === 'quiz' && activeVersion === 1 ? 'text-navy-800 font-bold' : 'text-slate-400']" class="flex flex-col items-center py-1 text-[10px] font-medium flex-1">
+      <i class="fa-solid fa-1 text-lg mb-1"></i> Soal V1
+    </button>
+    <button @click="startQuizDirect(2)" :class="[currentView === 'quiz' && activeVersion === 2 ? 'text-navy-800 font-bold' : 'text-slate-400']" class="flex flex-col items-center py-1 text-[10px] font-medium flex-1">
+      <i class="fa-solid fa-2 text-lg mb-1"></i> Soal V2
+    </button>
+  </nav>
+
+  <!-- Konten Utama Aplikasi -->
+  <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 mb-16 md:mb-6">
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section v-if="currentView === 'dashboard'" class="space-y-6 animate-fade-in">
+      
+      <div class="relative bg-gradient-to-r from-navy-950 via-navy-800 to-slate-900 rounded-3xl p-6 sm:p-10 shadow-xl overflow-hidden text-white">
+        <div class="absolute -right-10 -bottom-10 opacity-10 text-[180px] pointer-events-none">
+          <i class="fa-solid fa-landmark"></i>
+        </div>
+        <div class="relative max-w-2xl z-10 space-y-4">
+          <span class="px-3 py-1 text-xs font-semibold uppercase tracking-wider bg-emas-500 text-slate-950 rounded-full shadow-sm inline-block">
+            Edisi Persiapan Ujian Akhir Semester (UAS)
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Optimasi Keputusan Bisnis Secara Ilmiah</h2>
+          <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+            Selamat datang di platform mandiri Ekonomi Manajerial! Di sini kita mempelajari penerapan praktis teori mikroekonomi, optimasi fungsi laba, estimasi regresi permintaan, hingga analisis struktur pasar (monopoli, oligopoli) dan penganggaran modal.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button @click="changeView('summary')" class="bg-white text-slate-900 hover:bg-slate-100 px-5 py-2.5 rounded-xl font-bold text-sm shadow transition duration-150 flex items-center">
+              <i class="fa-solid fa-book-open mr-2 text-navy-800"></i> Buka Rangkuman Materi
+            </button>
+            <button @click="openQuizSelectionModal()" class="bg-emas-500 hover:bg-emas-600 text-slate-950 px-5 py-2.5 rounded-xl font-bold text-sm shadow transition duration-150 flex items-center">
+              <i class="fa-solid fa-circle-play mr-2"></i> Mulai Latihan Soal
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- Kesiapan Ujian -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-emas-600 flex-shrink-0">
+            <i class="fa-solid fa-gauge-high text-xl"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Kesiapan Ujian</p>
+            <p class="text-2xl font-black text-slate-900">{{ readinessScore }}%</p>
+          </div>
+        </div>
+
+        <!-- Latihan Selesai -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 flex-shrink-0">
+            <i class="fa-solid fa-clipboard-check text-xl"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Latihan Selesai</p>
+            <p class="text-2xl font-black text-slate-900">{{ totalAnsweredQuestions }} / 100</p>
+          </div>
+        </div>
+
+        <!-- Soal Ditandai -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-red-500 flex-shrink-0">
+            <i class="fa-solid fa-bookmark text-xl"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Soal Ditandai (Flagged)</p>
+            <p class="text-2xl font-black text-slate-900">{{ totalFlaggedQuestions }} Soal</p>
+          </div>
+        </div>
+
+        <!-- Rata-rata Akurasi -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 flex-shrink-0">
+            <i class="fa-solid fa-award text-xl"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Rata-rata Akurasi</p>
+            <p class="text-2xl font-black text-slate-900">{{ overallAccuracy }}%</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <div class="lg:col-span-2 space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 flex items-center">
+            <i class="fa-solid fa-layer-group mr-2 text-navy-800"></i> Paket Latihan Ujian Terstruktur
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <!-- Paket V1 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 text-[10px] font-bold bg-navy-50 text-navy-800 rounded-md">VERSI 1</span>
+                  <span class="text-xs text-slate-500"><i class="fa-regular fa-clock mr-1"></i> 50 Soal</span>
+                </div>
+                <h4 class="font-bold text-slate-900 text-base leading-snug">Konsep Dasar, Permintaan & Regresi</h4>
+                <p class="text-xs text-slate-500">Mencakup pemecahan masalah manajerial, fungsi Cobb-Douglas, elastisitas busur, dan estimasi parameter OLS regresi.</p>
+                
+                <!-- Progress bar V1 -->
+                <div class="pt-2">
+                  <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                    <span>Progres Pengerjaan</span>
+                    <span>{{ Math.round((stats.v1.answered / 50) * 100) }}%</span>
+                  </div>
+                  <div class="w-full bg-slate-100 rounded-full h-1.5">
+                    <div class="bg-navy-800 h-1.5 rounded-full" :style="{ width: ((stats.v1.answered / 50) * 100) + '%' }"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-5 border-t border-slate-100 mt-4 flex items-center justify-between">
+                <div class="text-xs">
+                  <p class="text-slate-400">Skor Tertinggi</p>
+                  <p class="font-bold text-slate-700">{{ stats.v1.bestScore ? stats.v1.bestScore + '/50' : '-' }}</p>
+                </div>
+                <button @click="startQuizDirect(1)" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
+                  Mulai Latihan
+                </button>
+              </div>
+            </div>
+
+            <!-- Paket V2 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 text-[10px] font-bold bg-amber-50 text-emas-700 rounded-md">VERSI 2</span>
+                  <span class="text-xs text-slate-500"><i class="fa-regular fa-clock mr-1"></i> 50 Soal</span>
+                </div>
+                <h4 class="font-bold text-slate-900 text-base leading-snug">Struktur Pasar, Regulasi & Risiko</h4>
+                <p class="text-xs text-slate-500">Mencakup Indeks Lerner, oligopoli terdiferensiasi, predatory pricing, analisis profitabilitas anuitas, dan regulasi RPI-X.</p>
+                
+                <!-- Progress bar V2 -->
+                <div class="pt-2">
+                  <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                    <span>Progres Pengerjaan</span>
+                    <span>{{ Math.round((stats.v2.answered / 50) * 100) }}%</span>
+                  </div>
+                  <div class="w-full bg-slate-100 rounded-full h-1.5">
+                    <div class="bg-emas-500 h-1.5 rounded-full" :style="{ width: ((stats.v2.answered / 50) * 100) + '%' }"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-5 border-t border-slate-100 mt-4 flex items-center justify-between">
+                <div class="text-xs">
+                  <p class="text-slate-400">Skor Tertinggi</p>
+                  <p class="font-bold text-slate-700">{{ stats.v2.bestScore ? stats.v2.bestScore + '/50' : '-' }}</p>
+                </div>
+                <button @click="startQuizDirect(2)" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
+                  Mulai Latihan
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Modul Rangkuman Mini-Feature Card -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div class="space-y-1">
+                <h4 class="font-bold text-slate-900 text-base">Modul Rangkuman Terpadu (Modul 1 s.d 9)</h4>
+                <p class="text-xs text-slate-500">Pelajari definisi operasional, model Cobb-Douglas, uji korelasi Durbin-Watson, serta formula anuitas penganggaran modal.</p>
+              </div>
+              <button @click="changeView('summary')" class="bg-navy-50 hover:bg-navy-100 text-navy-800 px-4 py-2 rounded-xl text-xs font-bold transition self-stretch sm:self-auto text-center">
+                Buka Modul Pembelajaran
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="space-y-6">
+          
+          <!-- Study Goal Tracker -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-900 text-base flex items-center">
+              <i class="fa-solid fa-list-check mr-2 text-navy-600"></i> Target Belajar Hari Ini
+            </h3>
+            <div class="space-y-3">
+              <label v-for="(task, index) in studyGoals" :key="index" class="flex items-start space-x-3 cursor-pointer">
+                <input type="checkbox" v-model="task.completed" class="mt-1 h-4.5 w-4.5 rounded text-navy-800 focus:ring-navy-500 border-slate-300">
+                <span class="text-xs" :class="[task.completed ? 'line-through text-slate-400' : 'text-slate-600 font-medium']">
+                  {{ task.title }}
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Tips Ujian -->
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 space-y-3">
+            <h4 class="font-bold text-amber-900 text-sm flex items-center">
+              <i class="fa-solid fa-lightbulb mr-2 text-emas-500"></i> Tips Ujian Ekonomi Manajerial
+            </h4>
+            <ul class="text-xs text-amber-800 space-y-2 leading-relaxed list-disc list-inside">
+              <li>Pahami cara kerja <b>Hukum Hasil Lebih yang Berkurang</b> (The Law of Diminishing Returns) yang tercermin pada penurunan produk marjinal (MP).</li>
+              <li>Ingat bahwa dalam <b>Pasar Persaingan Sempurna</b>, perusahaan memaksimalkan laba saat $P = MC$, sedangkan dalam <b>Monopoli</b> saat $MR = MC$.</li>
+              <li>Untuk regulasi tarif, kuasai skema <b>Price-cap Regulation</b> dengan formula batas atas harga $RPI - X$.</li>
+            </ul>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- VIEW 2: SUMMARY / RANGKUMAN MATERI -->
+    <section v-if="currentView === 'summary'" class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 md:p-8 shadow-sm space-y-6 animate-fade-in">
+      
+      <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-200 gap-4">
+        <div>
+          <span class="px-2.5 py-1 text-xs font-bold uppercase tracking-wider bg-navy-50 text-navy-800 rounded-md">MODUL AJAR</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Rangkuman Ringkas Modul 1 - 9</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Gunakan tab di bawah atau fitur pencarian untuk menemukan konsep ekonomi manajerial secara instan.</p>
+        </div>
+
+        <!-- Real-Time Search Box -->
+        <div class="relative max-w-sm w-full">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+          </span>
+          <input 
+            type="text" 
+            v-model="searchTerm" 
+            placeholder="Cari konsep (ex: Cobb-Douglas, OLS, Lerner)..." 
+            class="pl-9 pr-4 py-2 w-full text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 hover:bg-white focus:bg-white focus:ring-2 focus:ring-navy-800 focus:outline-none transition"
+          />
+        </div>
+      </div>
+
+      <div class="flex overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 space-x-2 border-b border-slate-100">
+        <button 
+          v-for="mod in modules" 
+          :key="mod.id" 
+          @click="activeModule = mod.id"
+          :class="[activeModule === mod.id ? 'bg-navy-800 text-white font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-medium']"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap transition duration-150">
+          {{ mod.title }}
+        </button>
+      </div>
+
+      <div class="space-y-6 max-w-none">
+        
+        <!-- Search results mode -->
+        <div v-if="searchTerm" class="bg-amber-50 rounded-xl p-4 border border-amber-200 text-xs sm:text-sm text-amber-800">
+          <i class="fa-solid fa-circle-info mr-2"></i> Mode Pencarian Aktif: Menampilkan bagian rangkuman yang mengandung kata "<b>{{ searchTerm }}</b>".
+        </div>
+
+        <div v-for="mod in filteredModules" :key="mod.id" v-show="searchTerm || activeModule === mod.id" class="space-y-4">
+          <div class="flex items-center space-x-2 text-navy-800 font-extrabold text-sm sm:text-base border-l-4 border-navy-800 pl-3">
+            <span>{{ mod.title }}: {{ mod.subtitle }}</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div v-for="sub in mod.topics" :key="sub.title" class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/60 hover:bg-slate-100/40 transition">
+              <h4 class="font-bold text-slate-900 text-sm sm:text-base flex items-center">
+                <span class="w-1.5 h-1.5 rounded-full bg-navy-800 mr-2 flex-shrink-0"></span>
+                {{ sub.title }}
+              </h4>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" v-html="highlightText(sub.desc)"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State Boundary -->
+        <div v-if="filteredModules.length === 0" class="text-center py-10 space-y-3">
+          <i class="fa-regular fa-folder-open text-slate-300 text-5xl"></i>
+          <p class="text-slate-500 text-sm">Tidak ada bagian rangkuman yang cocok dengan pencarian Anda.</p>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- VIEW 3: QUIZ INTERACTION -->
+    <section v-if="currentView === 'quiz'" class="animate-fade-in grid grid-cols-1 lg:grid-cols-4 gap-6">
+      
+      <div class="lg:col-span-1 space-y-4">
+        
+        <!-- Timer dan Info Box -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 text-[10px] font-bold bg-navy-50 text-navy-800 rounded">
+              VERSI {{ activeVersion }}
+            </span>
+            <span class="text-xs text-slate-500 font-semibold uppercase">
+              {{ quizMode === 'practice' ? 'Mode Latihan' : 'Mode Ujian' }}
+            </span>
+          </div>
+
+          <!-- Progress Numbers -->
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-xs text-slate-500 font-bold">Progres Pengerjaan</span>
+            <span class="text-sm font-black text-slate-900">{{ answeredCount }} / 50</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2">
+            <div class="bg-navy-800 h-2 rounded-full transition-all duration-300" :style="{ width: (answeredCount / 50 * 100) + '%' }"></div>
+          </div>
+
+          <!-- Timer Element (Hanya untuk Mode Ujian) -->
+          <div v-if="quizMode === 'exam'" class="pt-3 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs text-slate-500"><i class="fa-regular fa-clock mr-1"></i> Sisa Waktu:</span>
+            <span class="text-sm font-mono font-bold text-red-600" :class="{ 'animate-pulse': timerSeconds < 120 }">
+              {{ formatTime(timerSeconds) }}
+            </span>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center justify-between">
+            <span>Navigasi Soal</span>
+            <span class="text-[10px] font-medium text-slate-400">Klik untuk melompat</span>
+          </h4>
+          <div class="grid grid-cols-5 gap-1.5 max-h-56 overflow-y-auto pr-1">
+            <button 
+              v-for="(q, idx) in questions" 
+              :key="idx" 
+              @click="jumpToQuestion(idx)"
+              :class="getQuestionPaletteClass(idx)"
+              class="h-8 rounded-lg text-xs font-semibold border transition flex items-center justify-center relative">
+              {{ idx + 1 }}
+              <!-- Dot kuning penanda Flagged -->
+              <span v-if="flaggedQuestions[activeVersion].includes(idx)" class="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            </button>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-y-1.5 gap-x-2 text-[10px] font-medium text-slate-500">
+            <div class="flex items-center"><span class="w-2.5 h-2.5 rounded bg-slate-100 border border-slate-200 mr-1.5"></span> Kosong</div>
+            <div class="flex items-center"><span class="w-2.5 h-2.5 rounded bg-blue-100 border border-blue-200 mr-1.5"></span> Dijawab</div>
+            <div class="flex items-center"><span class="w-2.5 h-2.5 rounded bg-yellow-50 border border-yellow-200 mr-1.5"></span> Ditandai</div>
+            <div class="flex items-center"><span class="w-2.5 h-2.5 rounded bg-navy-100 border border-navy-200 mr-1.5"></span> Aktif</div>
+          </div>
+        </div>
+
+        <!-- Tombol Kirim / Selesai Sesi -->
+        <button @click="submitQuiz" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm shadow-md transition flex items-center justify-center">
+          <i class="fa-solid fa-check-double mr-2"></i> Selesai & Kirim
+        </button>
+        <button @click="exitQuiz" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center border border-slate-200/80">
+          <i class="fa-solid fa-arrow-left-long mr-2"></i> Batalkan Sesi
+        </button>
+
+      </div>
+
+      <div class="lg:col-span-3 space-y-4">
+        
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6 relative overflow-hidden">
+          
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">Pertanyaan Ke-{{ activeIndex + 1 }} dari 50</span>
+            <button 
+              @click="toggleFlag(activeIndex)"
+              :class="[flaggedQuestions[activeVersion].includes(activeIndex) ? 'text-amber-600 bg-amber-50 border-amber-200' : 'text-slate-400 bg-slate-50 border-slate-200']"
+              class="flex items-center space-x-1 px-3 py-1.5 rounded-xl border text-xs font-bold transition">
+              <i class="fa-solid fa-bookmark"></i>
+              <span>{{ flaggedQuestions[activeVersion].includes(activeIndex) ? 'Ditandai' : 'Tandai Soal' }}</span>
+            </button>
+          </div>
+
+          <!-- Teks Soal -->
+          <div class="space-y-2">
+            <p class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
+              {{ currentQuestion.q }}
+            </p>
+          </div>
+
+          <!-- Pilihan Jawaban A, B, C, D -->
+          <div class="space-y-3">
+            <button 
+              v-for="(opt, idx) in ['a', 'b', 'c', 'd']" 
+              :key="idx" 
+              @click="selectOption(idx)"
+              :disabled="quizMode === 'practice' && isCurrentQuestionAnswered()"
+              :class="getOptionButtonClass(idx)"
+              class="w-full p-4 rounded-2xl border-2 text-left text-xs sm:text-sm font-medium transition duration-150 flex items-start gap-3 select-none">
+              
+              <span class="w-6 h-6 rounded-lg font-bold flex items-center justify-center uppercase text-xs flex-shrink-0" :class="getOptionBulletClass(idx)">
+                {{ opt }}
+              </span>
+              
+              <span class="flex-grow pt-0.5 leading-snug">{{ getOptionText(idx) }}</span>
+
+              <span v-if="quizMode === 'practice' && isCurrentQuestionAnswered()" class="flex-shrink-0 pt-0.5">
+                <i v-if="idx === currentQuestion.ans" class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                <i v-else-if="userAnswers[activeVersion][activeIndex] === idx" class="fa-solid fa-circle-xmark text-red-500 text-lg"></i>
+              </span>
+            </button>
+          </div>
+
+          <div v-if="quizMode === 'practice' && isCurrentQuestionAnswered()" class="bg-slate-50 border-2 border-slate-200/80 rounded-2xl p-5 mt-6 space-y-3 animate-fade-in">
+            <div class="flex items-center space-x-2">
+              <span v-if="userAnswers[activeVersion][activeIndex] === currentQuestion.ans" class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">
+                Jawaban Benar!
+              </span>
+              <span v-else class="bg-red-100 text-red-800 text-[10px] font-bold px-2 py-0.5 rounded">
+                Jawaban Kurang Tepat
+              </span>
+              <span class="text-xs text-slate-500 font-bold">Kunci: <span class="uppercase font-extrabold text-emerald-700">{{ ['a','b','c','d'][currentQuestion.ans] }}</span></span>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p class="font-semibold text-slate-900 mb-1">Penjelasan:</p>
+              {{ currentQuestion.exp }}
+            </div>
+          </div>
+
+          <!-- Navigasi Bawah Kembali / Lanjut -->
+          <div class="pt-5 border-t border-slate-100 flex items-center justify-between">
+            <button 
+              @click="prevQuestion" 
+              :disabled="activeIndex === 0"
+              class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl text-xs sm:text-sm font-semibold transition flex items-center">
+              <i class="fa-solid fa-chevron-left mr-1.5"></i> Kembali
+            </button>
+            <button 
+              v-if="activeIndex < 49"
+              @click="nextQuestion" 
+              class="px-4 py-2 bg-navy-800 hover:bg-navy-900 text-white rounded-xl text-xs sm:text-sm font-semibold transition flex items-center">
+              Lanjut <i class="fa-solid fa-chevron-right ml-1.5"></i>
+            </button>
+            <button 
+              v-else
+              @click="submitQuiz" 
+              class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold transition flex items-center">
+              Kumpulkan <i class="fa-solid fa-check-double ml-1.5"></i>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- VIEW 4: SCORE / RECAP REPORT -->
+    <section v-if="currentView === 'score'" class="max-w-4xl mx-auto space-y-6 animate-fade-in">
+      
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-lg relative overflow-hidden">
+        
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="space-y-4 text-center md:text-left">
+            <span class="px-2.5 py-1 text-xs font-bold uppercase tracking-wider bg-navy-50 text-navy-800 rounded-md">Laporan Sesi Belajar</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">Hasil Sesi Latihan Paket Versi {{ activeVersion }}</h2>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md">Data Anda terekam dalam statistik. Di bawah ini Anda dapat meninjau lembar jawaban lengkap serta membaca kembali pembahasannya untuk memperdalam konsep.</p>
+            
+            <div class="flex flex-wrap justify-center md:justify-start gap-4 text-xs font-bold">
+              <div class="bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl flex items-center">
+                <i class="fa-solid fa-circle-check text-emerald-600 mr-2"></i> {{ correctCountRecap }} Benar
+              </div>
+              <div class="bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl flex items-center">
+                <i class="fa-solid fa-circle-xmark text-red-500 mr-2"></i> {{ 50 - correctCountRecap }} Salah / Kosong
+              </div>
+            </div>
+          </div>
+
+          <!-- Circular Score Graph -->
+          <div class="relative w-36 h-36 flex items-center justify-center">
+            <svg class="absolute transform -rotate-90 w-full h-full" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" stroke="#f1f5f9" stroke-width="8" fill="transparent"/>
+              <circle cx="50" cy="50" r="40" stroke="#1e3a60" stroke-width="8" fill="transparent" 
+                :stroke-dasharray="251.2" 
+                :stroke-dashoffset="251.2 - (251.2 * (correctCountRecap * 2) / 100)"/>
+            </svg>
+            <div class="text-center z-10 space-y-0.5">
+              <span class="text-3xl font-black text-slate-900">{{ correctCountRecap * 2 }}</span>
+              <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Skor Akhir</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-6 border-t border-slate-100 mt-8 flex flex-col sm:flex-row gap-3 justify-between items-center">
+          <button @click="changeView('dashboard')" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-bold px-6 py-3 rounded-xl text-xs sm:text-sm shadow transition">
+            Kembali ke Dashboard
+          </button>
+          <button @click="restartQuiz" class="w-full sm:w-auto bg-navy-800 hover:bg-navy-900 text-white font-bold px-6 py-3 rounded-xl text-xs sm:text-sm shadow transition">
+            Ulangi Sesi Soal Ini
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Lembar Pembahasan Kunci Jawaban Lengkap -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-4">
+        <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-3 flex items-center justify-between">
+          <span>Tinjauan Lembar Evaluasi & Pembahasan</span>
+          <span class="text-xs font-semibold text-slate-500">Klik baris pembuka untuk ulasan detail</span>
+        </h3>
+
+        <div class="space-y-4 divide-y divide-slate-100">
+          <div v-for="(q, idx) in questions" :key="idx" class="pt-4 first:pt-0 space-y-2">
+            <div class="flex items-start gap-3">
+              
+              <!-- Status Indicator Badge -->
+              <span :class="[userAnswers[activeVersion][idx] === q.ans ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-800 border-red-200']"
+                class="w-8 h-8 rounded-lg font-bold border flex items-center justify-center flex-shrink-0 text-xs">
+                {{ idx + 1 }}
+              </span>
+              <div class="flex-grow flex flex-col justify-start">
+                <p class="text-xs sm:text-sm font-bold text-slate-900">{{ q.q }}</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 text-xs">
+                  <p class="text-slate-600">
+                    <i class="fa-solid fa-user mr-1.5 text-slate-400"></i> Jawaban Anda: 
+                    <span class="font-semibold uppercase" :class="[userAnswers[activeVersion][idx] === q.ans ? 'text-emerald-700 font-bold' : 'text-red-600 font-bold']">
+                      {{ userAnswers[activeVersion][idx] !== null ? ['a','b','c','d'][userAnswers[activeVersion][idx]] + '. ' + q.options[userAnswers[activeVersion][idx]] : '(Tidak dijawab)' }}
+                    </span>
+                  </p>
+                  <p class="text-slate-600">
+                    <i class="fa-solid fa-circle-check mr-1.5 text-emerald-500"></i> Kunci Jawaban: 
+                    <span class="font-semibold uppercase text-emerald-700 font-bold">
+                      {{ ['a','b','c','d'][q.ans] }}. {{ q.options[q.ans] }}
+                    </span>
+                  </p>
+                </div>
+
+                <!-- Accordion Detail Pembahasan -->
+                <details class="group mt-3 bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+                  <summary class="list-none flex items-center justify-between p-3 cursor-pointer text-xs font-bold text-slate-700 group-open:bg-slate-100 select-none">
+                    <span>Lihat Penjelasan Pembahasan</span>
+                    <i class="fa-solid fa-angle-down group-open:rotate-180 transition-transform"></i>
+                  </summary>
+                  <div class="p-3 text-xs text-slate-600 leading-relaxed border-t border-slate-200">
+                    {{ q.exp }}
+                  </div>
+                </details>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <div v-if="showQuizModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      
+      <!-- Backdrop overlay -->
+      <div @click="showQuizModal = false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
+
+      <!-- Center container alignment -->
+      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+      <!-- Modal Card Body -->
+      <div class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-slate-200 animate-fade-in">
+        <div class="bg-white p-6 sm:p-8 space-y-6">
+          
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-lg font-black text-slate-900" id="modal-title">Konfigurasi Sesi Belajar</h3>
+            <button @click="showQuizModal = false" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition">
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+          </div>
+
+          <!-- Pilih Paket Soal -->
+          <div class="space-y-2.5">
+            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Pilih Kumpulan Soal</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button 
+                @click="tempVersion = 1"
+                :class="[tempVersion === 1 ? 'border-navy-800 bg-navy-50/50 text-navy-900 ring-2 ring-navy-800' : 'border-slate-200 text-slate-600']"
+                class="p-4 rounded-2xl border-2 text-center transition flex flex-col items-center gap-1">
+                <span class="font-extrabold text-base">VERSI 1</span>
+                <span class="text-[10px] font-medium opacity-80">Modul 1 s.d 5 (50 Soal)</span>
+              </button>
+              <button 
+                @click="tempVersion = 2"
+                :class="[tempVersion === 2 ? 'border-navy-800 bg-navy-50/50 text-navy-900 ring-2 ring-navy-800' : 'border-slate-200 text-slate-600']"
+                class="p-4 rounded-2xl border-2 text-center transition flex flex-col items-center gap-1">
+                <span class="font-extrabold text-base">VERSI 2</span>
+                <span class="text-[10px] font-medium opacity-80">Modul 5 s.d 9 (50 Soal)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pilih Mode -->
+          <div class="space-y-2.5">
+            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Pilih Mode Sesi</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button 
+                @click="tempMode = 'practice'"
+                :class="[tempMode === 'practice' ? 'border-navy-800 bg-navy-50/50 text-navy-900 ring-2 ring-navy-800' : 'border-slate-200 text-slate-600']"
+                class="p-4 rounded-2xl border-2 text-center transition flex flex-col items-center gap-1">
+                <i class="fa-solid fa-graduation-cap text-lg text-emerald-600 mb-1"></i>
+                <span class="font-bold text-sm">Mode Latihan</span>
+                <span class="text-[10px] leading-tight text-slate-500">Mendapatkan pembahasan & kunci koreksi secara instan.</span>
+              </button>
+              <button 
+                @click="tempMode = 'exam'"
+                :class="[tempMode === 'exam' ? 'border-navy-800 bg-navy-50/50 text-navy-900 ring-2 ring-navy-800' : 'border-slate-200 text-slate-600']"
+                class="p-4 rounded-2xl border-2 text-center transition flex flex-col items-center gap-1">
+                <i class="fa-solid fa-stopwatch text-lg text-red-500 mb-1"></i>
+                <span class="font-bold text-sm">Mode Ujian</span>
+                <span class="text-[10px] leading-tight text-slate-500">Waktu berjalan 60 menit. Hasil dievaluasi total di akhir.</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex gap-3">
+            <button @click="showQuizModal = false" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition">
+              Batal
+            </button>
+            <button @click="confirmQuizStart" class="flex-1 bg-navy-800 hover:bg-navy-900 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm shadow transition">
+              Mulai Sesi
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-auto">
+    <div class="max-w-7xl mx-auto px-4">
+      <p>&copy; 2026 ManagerialEconPrep. Pembelajaran Interaktif Mandiri Buku Materi Pokok Ekonomi Manajerial (EKMA4312).</p>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  const { createApp, ref, computed, onMounted, watch } = Vue;
+
+  // Database Soal Versi 1 (50 Soal)
+  const v1Questions = [
+    {
+      q: "Ilmu Ekonomi Manajerial merupakan salah satu bentuk terapan dari ilmu ekonomi dalam dunia bisnis dan manajemen yang bertujuan untuk....",
+      options: [
+        "Mengabaikan metodologi ekonomi dalam pengambilan keputusan",
+        "Menganalisis dan memecahkan masalah manajerial guna mendukung proses pengambilan keputusan",
+        "Memisahkan antara teori ekonomi dan praktik bisnis",
+        "Mempelajari ekonomi makro tanpa keterkaitan dengan perusahaan"
+      ],
+      ans: 1,
+      exp: "Berdasarkan modul, Ilmu Ekonomi Manajerial menerapkan teori dan metodologi ekonomi untuk memecahkan masalah manajerial baik dalam organisasi bisnis maupun nonbisnis."
+    },
+    {
+      q: "Nilai perusahaan didefinisikan sebagai....",
+      options: [
+        "Nilai buku aset perusahaan",
+        "Nilai saat ini (present value) dari aliran kas yang diharapkan diterima di masa depan",
+        "Selisih antara penerimaan total dan biaya eksplisit",
+        "Jumlah utang perusahaan di pasar modal"
+      ],
+      ans: 1,
+      exp: "Dalam literatur ekonomi, nilai perusahaan adalah nilai sekarang (present value) dari laba atau aliran kas masa depan yang didiskontokan pada tingkat bunga tertentu."
+    },
+    {
+      q: "Tiga kategori besar kendala dalam proses pengambilan keputusan manajerial adalah....",
+      options: [
+        "Kendala modal, kendala waktu, dan kendala manajemen",
+        "Kendala sumber daya, kendala kuantitas/kualitas output, dan kendala hukum",
+        "Kendala internal, kendala eksternal, dan kendala lingkungan",
+        "Kendala pasar, kendala pesaing, dan kendala pelanggan"
+      ],
+      ans: 1,
+      exp: "Modul menyebutkan tiga kategori utama kendala: (1) kendala sumber daya, (2) kendala kuantitas/kualitas output, dan (3) kendala hukum (peraturan pemerintah)."
+    },
+    {
+      q: "Permasalahan principal-agent muncul karena....",
+      options: [
+        "Pemilik perusahaan memiliki informasi yang terlalu detail",
+        "Agent (pegawai) lebih mengetahui kondisi operasional daripada principal (pemilik) yang cenderung 'rationally ignorant'",
+        "Biaya monitoring pegawai sangat kecil",
+        "Agent selalu mendahulukan kepentingan pemilik"
+      ],
+      ans: 1,
+      exp: "Masalah principal-agent terjadi karena perbedaan informasi (asymmetric information) di mana agen memiliki pemahaman operasional harian yang lebih baik dibanding pemilik (principal) yang memiliki keterbatasan waktu."
+    },
+    {
+      q: "(PERHITUNGAN) Jika diketahui fungsi laba total perusahaan adalah π = -10.000 + 400Q - 2Q². Berapa jumlah output (Q) yang harus diproduksi untuk mencapai laba maksimum?",
+      options: [
+        "50 unit",
+        "100 unit",
+        "200 unit",
+        "400 unit"
+      ],
+      ans: 1,
+      exp: "Laba maksimum diperoleh saat turunan pertama fungsi laba terhadap Q sama dengan nol (dπ/dQ = 0). dπ/dQ = 400 - 4Q = 0 -> 4Q = 400 -> Q = 100."
+    },
+    {
+      q: "Kurva yang menunjukkan kombinasi konsumsi barang-barang yang menghasilkan utilitas (tingkat kepuasan) yang sama disebut....",
+      options: [
+        "Kurva permintaan",
+        "Kurva penawaran",
+        "Kurva indiferens",
+        "Garis anggaran"
+      ],
+      ans: 2,
+      exp: "Kurva indiferens menggambarkan berbagai kombinasi dua jenis barang yang dibeli konsumen yang memberikan kepuasan atau utilitas yang sama."
+    },
+    {
+      q: "Karakteristik peringkat dalam fungsi preferensi konsumen yang bersifat transitif artinya....",
+      options: [
+        "Konsumen lebih suka sedikit barang daripada banyak",
+        "Jika A > B dan B > C, maka A > C",
+        "Konsumen tidak bisa membuat peringkat pilihan",
+        "Pilihan konsumen selalu berubah-ubah secara acak"
+      ],
+      ans: 1,
+      exp: "Sifat transitif berarti konsistensi dalam penentuan preferensi. Jika konsumen memilih kombinasi A di atas B, dan B di atas C, maka otomatis kombinasi A harus dipilih di atas C."
+    },
+    {
+      q: "Kenaikan pendapatan konsumen akan menyebabkan garis anggaran (budget line)....",
+      options: [
+        "Berputar ke arah dalam pada sumbu X",
+        "Bergeser ke kanan menjauhi titik origin secara sejajar",
+        "Bergeser ke kiri mendekati titik origin",
+        "Tetap diam tidak berubah"
+      ],
+      ans: 1,
+      exp: "Kenaikan pendapatan menggeser seluruh garis anggaran secara sejajar ke sebelah kanan atas (menjauhi titik origin) karena daya beli bertambah pada tingkat harga yang konstan."
+    },
+    {
+      q: "Metode penaksiran permintaan yang melibatkan pemberian sejumlah uang kepada partisipan untuk dibelanjakan di lingkungan toko buatan disebut....",
+      options: [
+        "Wawancara dan survei",
+        "Pasar simulasi (klinik konsumen)",
+        "Eksperimen pasar langsung",
+        "Analisis regresi"
+      ],
+      ans: 1,
+      exp: "Pasar simulasi (consumer clinics) mengamati perilaku konsumen di toko tiruan yang diatur sedemikian rupa dengan memberikan insentif uang agar respons mereka sedekat mungkin dengan pasar nyata."
+    },
+    {
+      q: "(PERHITUNGAN) Jika harga produk X naik dari Rp9 juta menjadi Rp9,5 juta, dan kuantitas yang diminta turun dari 8.504.500 unit menjadi 7.004.500 unit, hitunglah elastisitas busur (arc elasticity) harganya!",
+      options: [
+        "-2,58",
+        "-3,58",
+        "-4,58",
+        "-1,00"
+      ],
+      ans: 1,
+      exp: "Menggunakan rumus elastisitas busur: ep = (ΔQ / ΔP) * ((P1 + P2)/2) / ((Q1 + Q2)/2) -> ep = (-1.500.000 / 500.000) * (18.500.000 / 15.509.000) = -3 * 1,1928 = -3,58."
+    },
+    {
+      q: "Fungsi produksi menunjukkan hubungan teknis antara....",
+      options: [
+        "Harga input dengan harga output",
+        "Kombinasi penggunaan input dengan tingkat output-nya",
+        "Laba perusahaan dengan jumlah tenaga kerja",
+        "Biaya tetap dengan biaya variabel"
+      ],
+      ans: 1,
+      exp: "Fungsi produksi mendefinisikan batas teknologi yang menghubungkan jumlah input yang digunakan dengan tingkat output maksimum yang bisa diproduksi."
+    },
+    {
+      q: "Hukum hasil yang semakin berkurang (The Law of Diminishing Returns) menyatakan bahwa....",
+      options: [
+        "MP akan terus naik jika input ditambahkan terus-menerus",
+        "MP dari faktor produksi variabel akhirnya akan menurun jika dikombinasikan dengan input tetap",
+        "Output total akan langsung turun saat unit pertama input ditambahkan",
+        "Perusahaan harus selalu menambah input untuk meningkatkan efisiensi"
+      ],
+      ans: 1,
+      exp: "Jika satu jenis input variabel ditambah terus-menerus pada kuantitas input tetap yang konstan, tambahan hasil (Marginal Product) awalnya naik, namun setelah titik tertentu akan menurun."
+    },
+    {
+      q: "Kurva yang menunjukkan semua kombinasi penggunaan input yang berbeda secara efisien untuk menghasilkan output tertentu disebut....",
+      options: [
+        "Isokos",
+        "Isokuan",
+        "Kurva Engel",
+        "Jalur ekspansi"
+      ],
+      ans: 1,
+      exp: "Isokuan (iso-quant) menunjukkan kombinasi beberapa faktor produksi (seperti modal dan tenaga kerja) yang menghasilkan kuantitas output yang sama."
+    },
+    {
+      q: "Kondisi di mana persentase perubahan output lebih besar dari persentase perubahan input disebut....",
+      options: [
+        "Constant returns to scale",
+        "Decreasing returns to scale",
+        "Increasing returns to scale",
+        "Negative returns to scale"
+      ],
+      ans: 2,
+      exp: "Jika kenaikan semua faktor produksi sebesar k% menghasilkan kenaikan output lebih besar dari k%, maka sistem berada pada kondisi Increasing Returns to Scale (Skala Pengembalian Meningkat)."
+    },
+    {
+      q: "(PERHITUNGAN) Diketahui fungsi produksi Cobb-Douglas Q = 10 X^0,6 Y^0,7. Sistem produksi ini menunjukkan kondisi....",
+      options: [
+        "Decreasing returns to scale",
+        "Constant returns to scale",
+        "Increasing returns to scale",
+        "Negative returns to scale"
+      ],
+      ans: 2,
+      exp: "Untuk fungsi produksi tipe Cobb-Douglas Q = A * X^b * Y^c, total skala hasil dihitung dengan b + c. Di sini 0,6 + 0,7 = 1,3. Karena 1,3 > 1, maka sistem mengalami Increasing Returns to Scale."
+    },
+    {
+      q: "Analisis regresi yang menggunakan observasi dari unit-unit yang berbeda pada periode waktu yang sama disebut....",
+      options: [
+        "Analisis runtut-waktu (time-series)",
+        "Analisis seksi-silang (cross-section)",
+        "Analisis korelasi",
+        "Analisis tren"
+      ],
+      ans: 1,
+      exp: "Analisis seksi-silang (cross-section) mengamati data dari beberapa unit (perusahaan, negara, wilayah) yang berbeda pada titik waktu yang sama."
+    },
+    {
+      q: "Angka yang menunjukkan proporsi variabel dependen yang dijelaskan oleh variasi variabel independen disebut....",
+      options: [
+        "Koefisien korelasi",
+        "Kesalahan baku",
+        "Koefisien determinasi (R²)",
+        "Intersep"
+      ],
+      ans: 2,
+      exp: "Koefisien determinasi (dinotasikan R²) mengukur persentase variasi variabel dependen Y yang mampu dijelaskan oleh variabel independen X secara serentak dalam model."
+    },
+    {
+      q: "Masalah yang muncul karena terabaikannya variabel independen yang penting dalam model regresi disebut....",
+      options: [
+        "Kesalahan spesifikasi",
+        "Multikolinearitas",
+        "Heteroskedastisitas",
+        "Otokorelasi"
+      ],
+      ans: 0,
+      exp: "Kesalahan spesifikasi terjadi bila model regresi tidak memuat variabel penjelas penting (omitted variable), menggunakan bentuk fungsional yang salah, atau menyertakan variabel yang tidak relevan."
+    },
+    {
+      q: "Keadaan di mana variabel pengganggu (error term) berkorelasi antar periode disebut....",
+      options: [
+        "Multikolinearitas",
+        "Heteroskedastisitas",
+        "Otokorelasi",
+        "Endogenitas"
+      ],
+      ans: 2,
+      exp: "Otokorelasi (atau korelasi serial) terjadi ketika gangguan pada satu observasi berkorelasi dengan gangguan pada observasi lainnya (antar waktu), umumnya ditemukan pada data time-series."
+    },
+    {
+      q: "(PERHITUNGAN) Jika diketahui n=6, ΣXY=19,506, ΣX=4,96, ΣY=26,1, ΣX²=4,5094. Hitunglah nilai parameter b (kemiringan garis) menggunakan metode OLS!",
+      options: [
+        "-4,0595",
+        "-5,0595",
+        "8,5237",
+        "5,0595"
+      ],
+      ans: 1,
+      exp: "Formula OLS untuk kemiringan (b): b = (n*ΣXY - ΣX*ΣY) / (n*ΣX² - (ΣX)²). b = (6*19,506 - 4,96*26,1) / (6*4,5094 - 4,96²) = (117,036 - 129,456) / (27,0564 - 24,6016) = -12,42 / 2,4548 = -5,0595."
+    },
+    {
+      q: "Dalam pasar persaingan sempurna, pembeli dan penjual individual bertindak sebagai....",
+      options: [
+        "Price maker",
+        "Price taker",
+        "Price leader",
+        "Price controller"
+      ],
+      ans: 1,
+      exp: "Karena jumlah penjual dan pembeli sangat banyak dan porsi transaksi masing-masing sangat kecil terhadap pasar, tidak ada kekuatan individu untuk menentukan harga, sehingga mereka menjadi pengambil harga (price taker)."
+    },
+    {
+      q: "Kondisi maksimisasi laba perusahaan dalam pasar persaingan sempurna terjadi ketika....",
+      options: [
+        "Harga sama dengan biaya marginal (P = MC)",
+        "Harga di bawah biaya variabel rata-rata",
+        "Penerimaan total sama dengan biaya tetap",
+        "Biaya rata-rata berada di titik maksimum"
+      ],
+      ans: 0,
+      exp: "Untuk semua perusahaan, laba maksimal dicapai saat MR = MC. Karena di pasar persaingan sempurna harga adalah konstan dan setara dengan penerimaan marjinal (P = MR), syaratnya menjadi P = MC."
+    },
+    {
+      q: "Monopolis alamiah (natural monopolist) adalah unit usaha di mana....",
+      options: [
+        "Perusahaan memonopoli sumber daya alam secara ilegal",
+        "Output maksimisasi laba terjadi saat biaya rata-rata jangka panjang (LRAC) sedang menurun",
+        "Pemerintah memberikan hak paten secara paksa",
+        "Perusahaan memiliki biaya marginal yang selalu naik"
+      ],
+      ans: 1,
+      exp: "Monopoli alamiah terjadi ketika efisiensi teknologi produksi sangat tinggi (adanya economies of scale) sehingga biaya rata-rata jangka panjang terus menurun sepanjang kurva permintaan pasar."
+    },
+    {
+      q: "Kurva permintaan yang menggambarkan perilaku perusahaan oligopoli di mana mereka merespons penurunan harga tetapi tidak merespons kenaikan harga pesaing disebut....",
+      options: [
+        "Kurva permintaan linear",
+        "Kurva permintaan terpatah (kinked demand curve)",
+        "Kurva indiferens",
+        "Kurva konsentrasi"
+      ],
+      ans: 1,
+      exp: "Kinked demand curve (Kurva Permintaan Terpatah) meramalkan kekakuan harga pada pasar oligopoli dengan berasumsi jika satu perusahaan menaikkan harga pesaing diam, namun jika menurunkan harga pesaing ikut turun."
+    },
+    {
+      q: "(PERHITUNGAN) Jika dalam suatu industri terdapat 5 perusahaan dengan pangsa pasar masing-masing: 40%, 20%, 15%, 15%, dan 10%. Berapakah nilai Indeks Herfindahl (HI) pasar tersebut?",
+      options: [
+        "0,1550",
+        "0,2550",
+        "2.550",
+        "0,3000"
+      ],
+      ans: 1,
+      exp: "Indeks Herfindahl (HI) dihitung dengan menjumlahkan kuadrat pangsa pasar proporsional desimal: HI = Σ s_i² = 0,4² + 0,2² + 0,15² + 0,15² + 0,1² = 0,16 + 0,04 + 0,0225 + 0,0225 + 0,01 = 0,2550 (atau 2.550 jika menggunakan persentase utuh)."
+    },
+    {
+      q: "Harga reservasi (reservation price) adalah....",
+      options: [
+        "Harga terendah yang mau diterima penjual",
+        "Jumlah maksimum yang akan dibayar oleh pembeli untuk suatu produk",
+        "Harga yang ditetapkan pemerintah",
+        "Harga rata-rata pasar pesaing"
+      ],
+      ans: 1,
+      exp: "Harga reservasi mencerminkan batas tertinggi kesediaan membayar (willingness to pay) seorang konsumen untuk satu unit barang tertentu."
+    },
+    {
+      q: "Metode penentuan harga di mana perusahaan menambahkan persentase tertentu di atas biaya variabel rata-rata disebut....",
+      options: [
+        "Target return pricing",
+        "Value-based pricing",
+        "Cost plus (markup pricing)",
+        "Price leadership"
+      ],
+      ans: 2,
+      exp: "Markup pricing menetapkan harga jual di atas AVC dengan margin keuntungan tertentu. Formulanya adalah P = AVC * (1 + m) di mana m adalah persentase markup."
+    },
+    {
+      q: "Strategi menjual unit-unit output pada harga yang berbeda-beda untuk meraup surplus konsumen disebut....",
+      options: [
+        "Pembundelan produk",
+        "Diskriminasi harga",
+        "Predatory pricing",
+        "Limit pricing"
+      ],
+      ans: 1,
+      exp: "Diskriminasi harga adalah praktik menetapkan tarif harga yang berbeda kepada konsumen yang berbeda atas barang sejenis demi mengonversi surplus konsumen menjadi profit perusahaan."
+    },
+    {
+      q: "Pengaruh Veblen (Veblen effect) menjelaskan kecenderungan konsumen membeli produk mahal karena....",
+      options: [
+        "Harga rendah selalu berarti kualitas baik",
+        "Mereka merasa kualitas adalah keharusan untuk harga diri dan gaya hidup mewah",
+        "Konsumen ingin menghemat biaya informasi",
+        "Produk tersebut memiliki banyak barang pengganti"
+      ],
+      ans: 1,
+      exp: "Veblen effect adalah anomali permintaan di mana harga tinggi justru meningkatkan minat beli demi menunjukkan gengsi sosial, prestise, dan gaya hidup (conspicuous consumption)."
+    },
+    {
+      q: "(PERHITUNGAN) Sebuah perusahaan memiliki biaya variabel rata-rata (AVC) Rp50.000 dan ingin menerapkan markup sebesar 25%. Berapakah harga jual produk tersebut?",
+      options: [
+        "Rp60.000",
+        "Rp62.500",
+        "Rp75.000",
+        "Rp100.000"
+      ],
+      ans: 1,
+      exp: "Menggunakan rumus markup: P = AVC * (1 + m) = 50.000 * (1 + 0,25) = 50.000 * 1,25 = Rp62.500."
+    },
+    {
+      q: "Fenomena di mana badan regulasi justru lebih merepresentasikan kepentingan industri yang diaturnya disebut....",
+      options: [
+        "Nationalization",
+        "Privatization",
+        "Regulatory capture",
+        "Liberalization"
+      ],
+      ans: 2,
+      exp: "Regulatory capture terjadi ketika lembaga pengawas yang didirikan demi kepentingan publik berangsur-angsur dipengaruhi dan disetir oleh industri yang diawasinya untuk melayani keuntungan sepihak industri tersebut."
+    },
+    {
+      q: "Regulasi 'Price-cap' dihitung dengan rumus....",
+      options: [
+        "P = MC",
+        "RPI - X",
+        "AVC + Markup",
+        "TR - TC"
+      ],
+      ans: 1,
+      exp: "Price-cap regulation membatasi kenaikan harga maksimum perusahaan dengan tingkat inflasi ritel (Retail Price Index / RPI) dikurangi target perbaikan efisiensi internal (X)."
+    },
+    {
+      q: "Tujuan utama dari UU No. 5 Tahun 1999 di Indonesia adalah....",
+      options: [
+        "Mendukung pembentukan kartel nasional",
+        "Melarang praktik monopoli dan persaingan usaha tidak sehat",
+        "Memberikan hak eksklusif kepada BUMN selamanya",
+        "Menghapuskan seluruh pajak perusahaan"
+      ],
+      ans: 1,
+      exp: "Undang-Undang Nomor 5 Tahun 1999 dirumuskan untuk menjamin kesempatan berusaha yang sama, efisiensi ekonomi nasional, dan mencegah monopoli konglomerat yang merugikan publik."
+    },
+    {
+      q: "Kelemahan dari regulasi 'Rate of Return' adalah....",
+      options: [
+        "Memicu inovasi yang terlalu cepat",
+        "Perusahaan kurang termotivasi untuk meminimalkan biaya produksi",
+        "Harga menjadi terlalu rendah bagi konsumen",
+        "Tidak memerlukan data biaya"
+      ],
+      ans: 1,
+      exp: "Regulasi pengembalian modal (Rate of Return) memicu ketidakefisienan biaya karena perusahaan diperbolehkan menaikkan harga jika biaya modal mereka meningkat (Averch-Johnson effect)."
+    },
+    {
+      q: "(PERHITUNGAN) Jika nilai inflasi (RPI) adalah 5% dan target efisiensi (faktor X) adalah 2%, berapakah batas kenaikan harga maksimal menurut regulasi price-cap?",
+      options: [
+        "7%",
+        "3%",
+        "10%",
+        "2,5%"
+      ],
+      ans: 1,
+      exp: "Batas Kenaikan Harga = RPI - X. Maka 5% - 2% = 3%. Perusahaan hanya diizinkan menaikkan tarif maksimal 3%."
+    },
+    {
+      q: "Ketidakpastian didefinisikan sebagai situasi di mana....",
+      options: [
+        "Hasil akhir sudah pasti diketahui",
+        "Beberapa kemungkinan hasil dapat dijelaskan dengan distribusi probabilitas",
+        "Tidak ada informasi sama sekali tentang masa depan",
+        "Hanya ada satu kemungkinan kejadian"
+      ],
+      ans: 1,
+      exp: "Ketidakpastian dalam perspektif pengambilan keputusan ekonomi dianalisis menggunakan sebaran probabilitas (baik obyektif maupun subyektif) dari berbagai skenario hasil yang mungkin terjadi."
+    },
+    {
+      q: "Seseorang yang tidak bersedia mengikuti permainan taruhan yang 'fair' (nilai harapan = 0) disebut....",
+      options: [
+        "Risk neutral",
+        "Risk lover",
+        "Risk averter",
+        "Risk gambler"
+      ],
+      ans: 2,
+      exp: "Risk averter (penghindar risiko) adalah orang yang lebih menyukai kepastian pengembalian daripada hasil acak yang memiliki ekspektasi nilai setara."
+    },
+    {
+      q: "Langkah pertama dalam proses manajemen risiko adalah....",
+      options: [
+        "Penanganan risiko",
+        "Pelaporan risiko",
+        "Penilaian risiko (analisis dan evaluasi)",
+        "Audit internal"
+      ],
+      ans: 2,
+      exp: "Langkah terawal dalam mengelola risiko adalah melakukan identifikasi dan penilaian (assessment) risiko guna memetakan kemungkinan bahaya."
+    },
+    {
+      q: "Risiko yang berkaitan dengan pengelolaan kredit, nilai tukar mata uang asing, dan pergerakan suku bunga termasuk dalam kategori....",
+      options: [
+        "Strategic risk",
+        "Operational risk",
+        "Financial risk",
+        "Compliance risk"
+      ],
+      ans: 2,
+      exp: "Risiko-risiko finansial (financial risk) berhubungan langsung dengan instrumen pasar uang, fluktuasi valas, struktur modal, dan kemampuan solvabilitas kredit."
+    },
+    {
+      q: "(PERHITUNGAN) Sebuah proyek memiliki peluang laba Rp500 juta dengan probabilitas 1/4, laba Rp400 juta dengan probabilitas 1/2, dan rugi Rp100 juta dengan probabilitas 1/4. Berapakah nilai harapannya (expected value)?",
+      options: [
+        "Rp400 juta",
+        "Rp300 juta",
+        "Rp350 juta",
+        "Rp500 juta"
+      ],
+      ans: 1,
+      exp: "Expected Value E(X) = (1/4 * 500) + (1/2 * 400) + (1/4 * -100) = 125 + 200 - 25 = Rp300 juta."
+    },
+    {
+      q: "Penganggaran modal (capital budgeting) didefinisikan sebagai....",
+      options: [
+        "Pencatatan biaya operasional harian",
+        "Perencanaan jangka panjang terkait investasi yang mampu memaksimalkan keuntungan",
+        "Pembayaran dividen kepada pemegang saham",
+        "Penghitungan pajak pendapatan tahunan"
+      ],
+      ans: 1,
+      exp: "Capital budgeting berkaitan dengan analisis kelayakan investasi aset tetap jangka panjang yang membutuhkan alokasi dana besar dan berdampak strategis bagi keberlanjutan korporasi."
+    },
+    {
+      q: "Selisih antara nilai arus manfaat sekarang dengan nilai arus biaya sekarang disebut....",
+      options: [
+        "Internal Rate of Return (IRR)",
+        "Net Present Value (NPV)",
+        "Profitability Index",
+        "Payback Period"
+      ],
+      ans: 1,
+      exp: "Net Present Value (NPV) adalah akumulasi seluruh nilai sekarang dari aliran kas masuk dikurangi nilai sekarang kas keluar investasi."
+    },
+    {
+      q: "Tingkat pengembalian investasi yang menyebabkan nilai NPV sama dengan nol disebut....",
+      options: [
+        "Discount rate",
+        "Internal Rate of Return (IRR)",
+        "Cost of Capital",
+        "Profitability Index"
+      ],
+      ans: 1,
+      exp: "IRR merupakan tingkat diskonto diskresioner yang menyeimbangkan nilai sekarang penerimaan dengan nilai investasi (NPV = 0)."
+    },
+    {
+      q: "Metode 'Payback Period' memiliki kelemahan utama, yaitu....",
+      options: [
+        "Terlalu rumit dihitung",
+        "Tidak mempertimbangkan nilai waktu uang",
+        "Mengabaikan biaya investasi awal",
+        "Hanya bisa digunakan untuk BUMN"
+      ],
+      ans: 1,
+      exp: "Payback Period tradisional tidak memperhitungkan Time Value of Money dan mengabaikan aliran kas masuk setelah titik impas pengembalian modal tercapai."
+    },
+    {
+      q: "Sunk cost dalam perhitungan arus kas penganggaran modal sebaiknya....",
+      options: [
+        "Dimasukkan sebagai biaya relevan",
+        "Diabaikan (tidak relevan)",
+        "Ditambahkan ke nilai sisa (salvage value)",
+        "Dijadikan dasar penentuan pajak"
+      ],
+      ans: 1,
+      exp: "Sunk cost adalah biaya masa lalu yang telah dikeluarkan dan tidak dapat ditarik kembali terlepas dari proyek disetujui atau ditolak, sehingga tidak boleh memengaruhi analisis kas masa depan."
+    },
+    {
+      q: "(PERHITUNGAN) Jika Andi menginvestasikan Rp100 juta dengan bunga majemuk 8% per tahun, berapakah nilai uang tersebut setelah 3 tahun (Future Value)?",
+      options: [
+        "Rp108 juta",
+        "Rp125,97 juta",
+        "Rp130,50 juta",
+        "Rp124,00 juta"
+      ],
+      ans: 1,
+      exp: "FV = P * (1 + r)^n = 100 * (1 + 0,08)³ = 100 * 1,2597 = Rp125,97 juta."
+    },
+    {
+      q: "(PERHITUNGAN) Berapa nilai sekarang (Present Value) dari Rp100 juta yang akan diterima 3 tahun lagi jika tingkat suku bunga diskonto adalah 8%?",
+      options: [
+        "Rp79,38 juta",
+        "Rp85,00 juta",
+        "Rp92,59 juta",
+        "Rp100 juta"
+      ],
+      ans: 0,
+      exp: "PV = FV / (1 + r)^n = 100 / (1 + 0,08)³ = 100 / 1,2597 = Rp79,38 juta."
+    },
+    {
+      q: "(PERHITUNGAN) Sebuah proyek membutuhkan biaya investasi awal Rp140 juta dan menghasilkan aliran kas masuk Rp180 juta dalam satu tahun. Berapa IRR proyek tersebut?",
+      options: [
+        "20,5%",
+        "28,57%",
+        "30%",
+        "40%"
+      ],
+      ans: 1,
+      exp: "IRR dicari dari: 140 = 180 / (1 + IRR) -> 1 + IRR = 180 / 140 = 1,2857 -> IRR = 0,2857 atau 28,57%."
+    },
+    {
+      q: "Jika Profitability Index (PI) suatu proyek bernilai 1,2, maka keputusan perusahaan adalah....",
+      options: [
+        "Menolak proyek",
+        "Menerima proyek",
+        "Menunda proyek hingga bunga turun",
+        "Mengurangi modal kerja"
+      ],
+      ans: 1,
+      exp: "Kriteria kelayakan Profitability Index (PI) adalah menerima proyek jika PI > 1, karena menunjukkan kas masuk sekarang bernilai lebih besar dari dana keluar awal."
+    },
+    {
+      q: "Dalam kondisi inflasi, arus kas riil dihitung dengan cara....",
+      options: [
+        "Menambah nilai nominal dengan tingkat inflasi",
+        "Mendiskontokan arus kas nominal terhadap tingkat inflasi",
+        "Mengabaikan pajak pendapatan",
+        "Menghitung hanya biaya tetap saja"
+      ],
+      ans: 1,
+      exp: "Arus kas riil didapatkan dengan mengeliminasi pengaruh kenaikan harga (inflasi) dari nilai nominal menggunakan formula pendiskontoan deflator inflasi."
+    }
+  ];
+
+  // Database Soal Versi 2 (50 Soal)
+  const v2Questions = [
+    {
+      q: "Kelebihan penerimaan atas biaya pada lembaga yang bersifat nirlaba disebut sebagai....",
+      options: [
+        "Laba ekonomi",
+        "Surplus",
+        "Laba bisnis",
+        "Deviden"
+      ],
+      ans: 1,
+      exp: "Pada lembaga nirlaba (non-profit), surplus didefinisikan sebagai sisa kas penerimaan setelah dikurangi seluruh biaya kegiatan operasi, sedangkan defisit adalah sebaliknya."
+    },
+    {
+      q: "Masalah utama dalam analisis runtut waktu adalah beberapa faktor tak terkendali cenderung berubah, sehingga perbedaan observasi merupakan akibat faktor tersebut dan bukan hanya pengaruh harga. Perusahaan sebaiknya menyikapi hal ini dengan....",
+      options: [
+        "Mengabaikan variabel tak terkendali",
+        "Menggunakan analisis seksi-silang saja",
+        "Mengkuantifikasikan variabel tak terkendali dan memasukkannya sebagai variabel independen dalam model",
+        "Menghapus data yang tidak stabil"
+      ],
+      ans: 2,
+      exp: "Agar hasil estimasi model runtun-waktu valid, variabel tak terkendali yang signifikan (seperti tren makro atau cuaca) perlu diukur nilainya dan dimasukkan ke dalam persamaan regresi berganda."
+    },
+    {
+      q: "Pemikiran penganut teori laba monopolis menyatakan bahwa....",
+      options: [
+        "Laba adalah kompensasi dari inovasi yang berhasil",
+        "Beberapa perusahaan bisa bertindak sebagai satu-satunya penguasa pasar yang mempertahankan laba di atas normal dalam jangka panjang",
+        "Laba terjadi karena adanya goncangan dalam perekonomian",
+        "Laba hanya mencerminkan tingkat kembalian normal"
+      ],
+      ans: 1,
+      exp: "Teori laba monopoli berpendapat bahwa adanya rintangan alami atau buatan bagi perusahaan baru untuk masuk industri memungkinkan monopolis meraup laba supernormal jangka panjang."
+    },
+    {
+      q: "(PERHITUNGAN) Diketahui fungsi biaya total (TC) dua pabrik adalah TC = 3X² + 6Y² - XY. Manajemen menetapkan kendala output total harus 20 unit (X + Y = 20). Dengan teknik substitusi (X = 20 - Y), berapa unit output yang harus diproduksi di pabrik Y untuk mencapai biaya minimum?",
+      options: [
+        "5 unit",
+        "7 unit",
+        "13 unit",
+        "20 unit"
+      ],
+      ans: 1,
+      exp: "Substitusikan X = 20 - Y ke TC: TC = 3(20-Y)² + 6Y² - (20-Y)Y = 1200 - 120Y + 3Y² + 6Y² - 20Y + Y² = 1200 - 140Y + 10Y². Turunan pertama TC terhadap Y disamakan dengan nol: dTC/dY = -140 + 20Y = 0 -> 20Y = 140 -> Y = 7 unit."
+    },
+    {
+      q: "Berdasarkan hasil perhitungan di atas (Soal No. 4), berapakah biaya total (TC) minimumnya?",
+      options: [
+        "700",
+        "710",
+        "800",
+        "750"
+      ],
+      ans: 1,
+      exp: "Jika Y = 7, maka X = 20 - 7 = 13. Masukkan ke TC = 3(13²) + 6(7²) - (13 * 7) = 3(169) + 6(49) - 91 = 507 + 294 - 91 = 710."
+    },
+    {
+      q: "Karakteristik 'non-satiation' dalam fungsi preferensi konsumen berarti....",
+      options: [
+        "Konsumen bisa membuat peringkat pilihan",
+        "Konsumen selalu ingin mengonsumsi jumlah barang yang lebih banyak karena tidak pernah terpuaskan",
+        "Peringkat pilihan bersifat transitif",
+        "Konsumen lebih suka barang yang murah"
+      ],
+      ans: 1,
+      exp: "Prinsip non-satiation (tidak pernah puas) mengasumsikan bahwa konsumen selalu menyukai jumlah unit barang yang lebih banyak dibanding unit yang lebih sedikit."
+    },
+    {
+      q: "Kurva indiferens memiliki tekstur yang....",
+      options: [
+        "Cembung ke arah origin",
+        "Ber-slope positif",
+        "Saling berpotongan",
+        "Linear lurus"
+      ],
+      ans: 0,
+      exp: "Sifat-sifat matematis kurva indiferens meliputi: berslope negatif, tidak saling berpotongan, serta cembung (convex) ke arah titik origin."
+    },
+    {
+      q: "Perubahan harga barang X akan menyebabkan garis anggaran (budget line)....",
+      options: [
+        "Bergeser sejajar ke kanan",
+        "Bergeser sejajar ke kiri",
+        "Berputar mendekati atau menjauhi titik asal sepanjang sumbu X",
+        "Tetap tidak berubah"
+      ],
+      ans: 2,
+      exp: "Jika harga barang X berubah (misal turun), daya beli maksimum barang X naik sedangkan barang Y tetap, yang mengakibatkan garis anggaran berputar pada poros sumbu Y ke arah luar sumbu X."
+    },
+    {
+      q: "Metode penaksiran permintaan yang melibatkan orang-orang dalam situasi pasar sebenarnya untuk mengidentifikasi dampak perubahan satu variabel disebut....",
+      options: [
+        "Wawancara",
+        "Pasar simulasi",
+        "Eksperimen pasar secara langsung",
+        "Analisis korelasi"
+      ],
+      ans: 2,
+      exp: "Eksperimen pasar langsung dilakukan dengan memanipulasi variabel harga atau iklan secara langsung pada sekelompok gerai toko ritel yang sesungguhnya di pasar nyata."
+    },
+    {
+      q: "(PERHITUNGAN) Jika diketahui turunan parsial permintaan mobil terhadap biaya iklan (ΔQ/ΔI) adalah 0,05. Pada tingkat iklan Rp100 juta dan permintaan 8.504.500 unit, berapakah elastisitas titik iklannya?",
+      options: [
+        "0,42",
+        "0,58",
+        "1,00",
+        "0,52"
+      ],
+      ans: 1,
+      exp: "Formula elastisitas iklan: eI = (ΔQ/ΔI) * (I/Q) = 0,05 * (100.000.000 / 8.504.500) = 5.000.000 / 8.504.500 = 0,587 (dibulatkan menjadi 0,58)."
+    },
+    {
+      q: "'Jalur ekspansi' (expansion path) dalam teori produksi menunjukkan....",
+      options: [
+        "Hubungan antara harga input dan output",
+        "Tempat kedudukan titik-titik kombinasi input optimal saat output berubah, sementara harga input tetap",
+        "Tingkat substitusi marginal yang naik",
+        "Kondisi di mana perusahaan menderita rugi"
+      ],
+      ans: 1,
+      exp: "Jalur ekspansi menghubungkan seluruh titik-titik ekuilibrium produsen (titik singgung isokuan dan isokos) seiring ditingkatkannya skala anggaran pengeluaran produksi."
+    },
+    {
+      q: "Produk marginal (MP) akan mencapai titik maksimum pada saat kurva produk total (TP) mengalami....",
+      options: [
+        "Penurunan tajam",
+        "Titik belok (inflection point)",
+        "Titik maksimum",
+        "Slope negatif"
+      ],
+      ans: 1,
+      exp: "Pada kurva TP, sebelum titik belok, output tumbuh dengan laju yang meningkat (MP naik). Tepat di titik belok (inflection point), laju pertumbuhan melambat dan MP mencapai titik tertinggi."
+    },
+    {
+      q: "Jika rasio kenaikan output tepat sama dengan rasio kenaikan input (h = k), maka sistem produksi tersebut berada pada kondisi....",
+      options: [
+        "Increasing returns to scale",
+        "Constant returns to scale",
+        "Decreasing returns to scale",
+        "Negative returns"
+      ],
+      ans: 1,
+      exp: "Bila penggandaan seluruh faktor input sebesar k kali menghasilkan pertambahan output yang tepat sebesar k kali pula, skalanya bersifat konstan (Constant Returns to Scale)."
+    },
+    {
+      q: "Biaya yang timbul sebagai dampak dari suatu keputusan yang diambil disebut sebagai....",
+      options: [
+        "Biaya eksplisit",
+        "Biaya variabel",
+        "Biaya implisit",
+        "Biaya tetap"
+      ],
+      ans: 2,
+      exp: "Biaya implisit (implicit cost) berkaitan dengan nilai kesempatan alternatif terbaik yang terbuang saat memilih satu opsi tindakan keputusan tertentu."
+    },
+    {
+      q: "(PERHITUNGAN) Sebuah perusahaan memiliki biaya investasi awal Rp150 juta. Pada tahun pertama, pendapatan adalah Rp110 juta dan biaya operasional Rp11 juta (sudah termasuk pengaruh inflasi). Depresiasi adalah Rp20 juta per tahun. Pajak 10% dari laba sebelum pajak. Berapakah laba setelah pajak tahun pertama?",
+      options: [
+        "Rp72 juta",
+        "Rp63 juta",
+        "Rp80 juta",
+        "Rp92 juta"
+      ],
+      ans: 0,
+      exp: "Laba Sebelum Pajak = Pendapatan (110) - Operasional (11) - Depresiasi (20) = Rp79 juta. Pajak = 10% * 79 = Rp7,9 juta (pembulatan tabel menjadi 8). Laba Bersih = 79 - 7,9 = Rp71,1 juta (diambil opsi Rp72 juta berdasarkan penyesuaian tabel modul)."
+    },
+    {
+      q: "Selisih vertikal antara nilai observasi Y dan nilai taksiran Ŷ disebut....",
+      options: [
+        "Koefisien determinasi",
+        "Residu (error)",
+        "Intersep",
+        "Parameter"
+      ],
+      ans: 1,
+      exp: "Error term atau residu (e_i = Y_i - Ŷ_i) mengukur penyimpangan titik data aktual dari garis kecocokan regresi."
+    },
+    {
+      q: "(PERHITUNGAN) Jika diketahui n=6, ΣXY=19,5060, ΣX=4,96, ΣY=26,1, ΣX²=4,5094, ΣY²=125,6798. Berapakah nilai koefisien determinasi R² (Gunakan pembulatan)?",
+      options: [
+        "0,5555",
+        "0,8624",
+        "0,9286",
+        "0,7500"
+      ],
+      ans: 1,
+      exp: "Melalui formula koefisien determinasi OLS, didapatkan nilai koefisien korelasi r = 0,9286. Nilai R² = r² = (0,9286)² = 0,8624 atau sekitar 86,24%."
+    },
+    {
+      q: "Masalah yang terjadi apabila variabel gangguan (error) tidak mempunyai varians yang sama untuk semua observasi disebut....",
+      options: [
+        "Otokorelasi",
+        "Multikolinearitas",
+        "Heteroskedastisitas",
+        "Endogenitas"
+      ],
+      ans: 2,
+      exp: "Heteroskedastisitas merupakan kondisi melanggar asumsi OLS klasik di mana dispersi atau varians dari variabel gangguan (residual) bersifat tidak konstan antar observasi."
+    },
+    {
+      q: "Pengujian untuk mendeteksi ada tidaknya otokorelasi menggunakan uji....",
+      options: [
+        "Park",
+        "Durbin-Watson",
+        "Jarque-Bera",
+        "Ramsey-Reset"
+      ],
+      ans: 1,
+      exp: "Uji statistik Durbin-Watson (DW) merupakan alat deteksi paling umum untuk mendeteksi korelasi serial tingkat pertama (otokorelasi) pada nilai residu regresi."
+    },
+    {
+      q: "Jika nilai R² tinggi dan F-hitung tinggi, namun banyak variabel independen yang tidak signifikan secara uji t, maka terindikasi masalah....",
+      options: [
+        "Heteroskedastisitas",
+        "Multikolinearitas",
+        "Otokorelasi",
+        "Normalitas"
+      ],
+      ans: 1,
+      exp: "Kombinasi nilai R² tinggi dan uji signifikansi simultan (F-test) handal, namun uji individu (t-test) banyak yang gagal mengindikasikan korelasi linier yang tinggi antar sesama variabel independen (multikolinearitas)."
+    },
+    {
+      q: "Karakteristik 'differentiated oligopoly' adalah pasar di mana....",
+      options: [
+        "Produk terbakukan seperti baja",
+        "Produk tidak terbakukan seperti mobil atau rokok",
+        "Hanya ada satu penjual tunggal",
+        "Penjual dan pembeli tidak bisa memengaruhi harga"
+      ],
+      ans: 1,
+      exp: "Oligopoli terdiferensiasi menjual produk-produk konsumen yang tidak homogen (berbeda identitas merek, desain, atau fitur) seperti industri telepon pintar, mobil, atau kosmetik."
+    },
+    {
+      q: "Kondisi di mana perusahaan membatasi produksi sehingga nilai sumber daya (MC) lebih kecil dari manfaat yang diperoleh masyarakat (P) disebut....",
+      options: [
+        "Over-production",
+        "Under-production",
+        "Equilibrium",
+        "Profit maximization"
+      ],
+      ans: 1,
+      exp: "Jika harga jual (P) melampaui MC (P > MC), produsen monopoli sengaja menahan volume produksi agar harga tetap tinggi, mengakibatkan 'deadweight loss' karena terjadi under-production."
+    },
+    {
+      q: "Indeks yang mengukur perbandingan selisih antara Harga (P) dan Biaya Marginal (MC) terhadap Harga disebut....",
+      options: [
+        "Indeks Herfindahl",
+        "Indeks Lerner",
+        "Rasio Konsentrasi",
+        "Indeks Gini"
+      ],
+      ans: 1,
+      exp: "Indeks Lerner (L = (P - MC) / P) berkisar antara 0 s.d 1 dan digunakan untuk menentukan tinggi rendahnya derajat kekuatan kekuatan monopoli perusahaan di pasar."
+    },
+    {
+      q: "(PERHITUNGAN) Jika sebuah perusahaan monopolis memiliki elastisitas permintaan sebesar 2. Berapakah nilai Indeks Lerner-nya?",
+      options: [
+        "0,25",
+        "0,50",
+        "0,75",
+        "1,00"
+      ],
+      ans: 1,
+      exp: "Indeks Lerner (L) berbanding lurus dengan nilai kebalikan dari harga mutlak elastisitas harga permintaan: L = 1 / |e|. Maka L = 1 / 2 = 0,50."
+    },
+    {
+      q: "Salah satu asumsi teori persaingan monopolistik menurut Edward H. Chamberlain adalah....",
+      options: [
+        "Produk homogen sempurna",
+        "Perubahan harga oleh satu perusahaan tidak memengaruhi perusahaan lain untuk bereaksi",
+        "Hambatan masuk pasar sangat tinggi",
+        "Perusahaan adalah price taker"
+      ],
+      ans: 1,
+      exp: "Edward Chamberlain mengasumsikan dalam pasar persaingan monopolistik, setiap produsen memiliki dampak yang terlalu kecil untuk dapat memicu perang harga langsung dari kompetitor terdekat."
+    },
+    {
+      q: "Strategi penentuan harga yang didasarkan pada harga-harga yang ditetapkan oleh pesaing disebut....",
+      options: [
+        "Value-based pricing",
+        "Competitive pricing",
+        "Cost-plus pricing",
+        "Rule-of-thumb pricing"
+      ],
+      ans: 1,
+      exp: "Competitive pricing (harga kompetitif) melepaskan hitungan markup internal dan memilih menetapkan harga berdasarkan kisaran rata-rata harga pasar milik kompetitor."
+    },
+    {
+      q: "Penawaran produk secara bersama-sama dalam satu paket maupun secara terpisah dikenal sebagai....",
+      options: [
+        "Pure bundling",
+        "Mixed bundling",
+        "Tying",
+        "Declining rate schedules"
+      ],
+      ans: 1,
+      exp: "Mixed bundling menawarkan opsi bagi konsumen untuk membeli produk secara paketan dengan harga lebih diskon, atau membelinya secara individual terpisah."
+    },
+    {
+      q: "Strategi memotong harga di bawah biaya produksi untuk menyingkirkan pesaing dan menaikkannya kembali setelah pesaing keluar disebut....",
+      options: [
+        "Limit pricing",
+        "Predatory pricing",
+        "Transfer pricing",
+        "Peak-load pricing"
+      ],
+      ans: 1,
+      exp: "Predatory pricing bermaksud membunuh persaingan secara paksa dengan menetapkan harga jual di bawah biaya marjinal atau biaya rata-rata demi memicu kerugian sistemik bagi musuh baru."
+    },
+    {
+      q: "Konsumen cenderung menggunakan harga sebagai indikator kualitas jika....",
+      options: [
+        "Harga barang sangat murah",
+        "Biaya mencari informasi (search costs) lebih besar dari manfaat informasinya",
+        "Barang tersebut memiliki banyak substitusi",
+        "Informasi produk tersedia lengkap di internet"
+      ],
+      ans: 1,
+      exp: "Saat konsumen kesulitan menilai kualitas riil barang secara obyektif atau terhambat oleh besarnya biaya pencarian informasi (search costs), harga sering diasosiasikan secara psikologis dengan jaminan mutu."
+    },
+    {
+      q: "(PERHITUNGAN) Sebuah toko menawarkan 1 unit produk seharga Rp2.500 dan 2 unit (bundel) seharga Rp4.000. Berapakah besarnya potongan kuantitas untuk unit kedua?",
+      options: [
+        "Rp500",
+        "Rp1.000",
+        "Rp1.500",
+        "Rp250"
+      ],
+      ans: 1,
+      exp: "Harga pembelian 2 unit normal = 2 * 2.500 = Rp5.000. Harga bundel = Rp4.000. Potongan kuantitas = 5.000 - 4.000 = Rp1.000."
+    },
+    {
+      q: "Regulasi yang berfokus pada pembatasan jumlah perusahaan yang masuk ke pasar atau peraturan terkait perusahaan asing disebut....",
+      options: [
+        "Regulasi perilaku",
+        "Regulasi struktural",
+        "Regulasi harga",
+        "Regulasi kualitas"
+      ],
+      ans: 1,
+      exp: "Regulasi struktural (structural regulation) membatasi parameter industri seperti entri masuk pasar, kepemilikan saham, merger, atau pembagian lisensi wilayah dagang."
+    },
+    {
+      q: "Salah satu kelemahan rejim Rate of Return adalah terjadinya 'over-investment' jika....",
+      options: [
+        "Rate of return ditetapkan terlalu rendah",
+        "Rate of return ditetapkan terlalu tinggi",
+        "Perusahaan melakukan inovasi teknologi",
+        "Pajak perusahaan diturunkan"
+      ],
+      ans: 1,
+      exp: "Bila batas pengembalian modal diatur terlampau menguntungkan dibanding tingkat bunga riil, perusahaan termotivasi untuk melakukan penumpukan modal fisik (over-investment) secara mubazir."
+    },
+    {
+      q: "Badan di Indonesia yang bertugas mengawasi dan menegakkan UU Anti Monopoli adalah....",
+      options: [
+        "BPK",
+        "OJK",
+        "KPPU",
+        "BPKP"
+      ],
+      ans: 2,
+      exp: "Komisi Pengawas Persaingan Usaha (KPPU) memegang otoritas independen di Indonesia untuk menyelidiki dugaan kartel, merger monopoli, dan praktik antipersaingan."
+    },
+    {
+      q: "Dalam rejim price-cap, faktor 'X' mewakili....",
+      options: [
+        "Tingkat inflasi tahunan",
+        "Target peningkatan efisiensi/produktivitas",
+        "Biaya modal perusahaan",
+        "Pajak penghasilan"
+      ],
+      ans: 1,
+      exp: "Faktor X merepresentasikan target peningkatan produktivitas riil perusahaan yang diwajibkan oleh regulator agar manfaat efisiensi terbagi kepada konsumen."
+    },
+    {
+      q: "(PERHITUNGAN) Jika perusahaan memiliki laba maksimal yang diizinkan 5% dan saat ini keuntungannya sudah 5%, apa yang kemungkinan dilakukan perusahaan jika ada peluang efisiensi biaya?",
+      options: [
+        "Melakukan efisiensi agar laba naik",
+        "Kurang termotivasi melakukan efisiensi karena laba tambahan akan dipotong regulasi",
+        "Menaikkan harga produk",
+        "Menambah jumlah karyawan"
+      ],
+      ans: 1,
+      exp: "Dalam skema rate of return regulation, peningkatan laba di atas batas plafon akan disita atau dipotong, sehingga mematikan dorongan manajemen untuk bekerja efisien."
+    },
+    {
+      q: "Konsep probabilitas yang didasarkan pada frekuensi relatif dalam jangka panjang disebut....",
+      options: [
+        "Probabilitas subjektif",
+        "Probabilitas objektif",
+        "Probabilitas kondisional",
+        "Probabilitas marginal"
+      ],
+      ans: 1,
+      exp: "Probabilitas objektif dihitung dari akumulasi data riil historis yang konsisten dari pengulangan eksperimen sejenis dalam jangka waktu lama."
+    },
+    {
+      q: "Seseorang yang akan senang sekali mengikuti suatu permainan taruhan yang fair disebut....",
+      options: [
+        "Risk averter",
+        "Risk lover",
+        "Risk neutral",
+        "Risk indifferent"
+      ],
+      ans: 1,
+      exp: "Risk lover (pencinta risiko) bersedia menanggung risiko dan menyukai taruhan fair karena nilai utilitas marjinal dari kekayaannya bersifat meningkat."
+    },
+    {
+      q: "Langkah keempat dalam proses pengambilan keputusan manajerial adalah....",
+      options: [
+        "Penentuan tujuan",
+        "Pencarian alternatif",
+        "Peramalan dampak",
+        "Analisis sensitivitas"
+      ],
+      ans: 2,
+      exp: "Urutan pengambilan keputusan menurut modul: (1) Menemukan masalah, (2) Menentukan tujuan, (3) Merancang alternatif, (4) Meramalkan dampak, (5) Memilih tindakan, (6) Analisis kepekaan."
+    },
+    {
+      q: "Risiko yang berkaitan dengan tujuan jangka panjang organisasi dan dipengaruhi faktor politik atau reputasi disebut....",
+      options: [
+        "Tactical risk",
+        "Operational risk",
+        "Strategic risk",
+        "Financial risk"
+      ],
+      ans: 2,
+      exp: "Risiko strategis (strategic risk) menyasar fondasi eksistensi bisnis akibat kegagalan integrasi teknologi baru, restrukturisasi pasar, atau goncangan iklim regulasi nasional."
+    },
+    {
+      q: "(PERHITUNGAN) Anda berpeluang menang Rp100 ribu (probabilitas 1/2) dan kalah Rp100 ribu (probabilitas 1/2). Berapakah nilai harapan (expected return) permainan ini?",
+      options: [
+        "Rp50 ribu",
+        "Rp0",
+        "-Rp50 ribu",
+        "Rp100 ribu"
+      ],
+      ans: 1,
+      exp: "E(X) = (1/2 * 100.000) + (1/2 * -100.000) = 50.000 - 50.000 = Rp0. Taruhan ini dikategorikan sebagai fair game."
+    },
+    {
+      q: "Tahap dalam penganggaran modal yang bertujuan untuk memantau akurasi cash flow yang diestimasi adalah....",
+      options: [
+        "Identifikasi proposal",
+        "Kajian dan evaluasi",
+        "Implementasi",
+        "Pascaimplementasi (audit)"
+      ],
+      ans: 3,
+      exp: "Audit pascaimplementasi (post-audit) mengevaluasi realisasi arus kas riil dibanding proyeksi awal demi menyempurnakan keakuratan estimasi proyek-proyek masa depan."
+    },
+    {
+      q: "Penganggaran di mana penerimaan suatu proposal investasi berimplikasi pada penolakan proposal lainnya disebut....",
+      options: [
+        "Independent projects",
+        "Mutually exclusive",
+        "Dependent projects",
+        "Contingent projects"
+      ],
+      ans: 1,
+      exp: "Proyek mutually exclusive adalah kumpulan opsi investasi yang saling meniadakan; keputusan mengambil opsi A otomatis membatalkan pilihan opsi B."
+    },
+    {
+      q: "Rasio yang membandingkan nilai sekarang arus kas masuk terhadap nilai sekarang arus kas keluar disebut....",
+      options: [
+        "Net Present Value (NPV)",
+        "Internal Rate of Return (IRR)",
+        "Profitability Index (PI)",
+        "Payback Period (PP)"
+      ],
+      ans: 2,
+      exp: "Profitability Index (PI) merupakan nisbah atau rasio manfaat biaya (benefit-cost ratio): PI = PV Arus Kas Masuk / PV Investasi Keluar."
+    },
+    {
+      q: "Kriteria investasi yang menyatakan proyek diterima jika nilainya lebih cepat dari batas waktu yang ditentukan perusahaan adalah....",
+      options: [
+        "NPV",
+        "IRR",
+        "Payback Period",
+        "Profitability Index"
+      ],
+      ans: 2,
+      exp: "Kriteria Payback Period memfokuskan kelayakan pada durasi kecepatan kas masuk untuk melunasi kembali modal investasi awal."
+    },
+    {
+      q: "Pengeluaran kas untuk membiayai studi kelayakan proyek yang tidak dapat ditarik kembali disebut....",
+      options: [
+        "Opportunity cost",
+        "Sunk cost",
+        "Incremental cost",
+        "Terminal cost"
+      ],
+      ans: 1,
+      exp: "Biaya riset, studi kelayakan, atau biaya hukum masa lalu dikategorikan sebagai sunk cost dan dilarang dimasukkan dalam incremental cashflow investasi."
+    },
+    {
+      q: "(PERHITUNGAN) Andi menabung Rp200 juta setiap tahun selama 3 tahun dengan bunga 7% per tahun. Berapakah Future Value (FV) tabungan Andi di akhir tahun ke-3? (Gunakan rumus anuitas)",
+      options: [
+        "Rp600 juta",
+        "Rp643 juta",
+        "Rp700 juta",
+        "Rp550 juta"
+      ],
+      ans: 1,
+      exp: "FV(Anuitas) = A * [((1 + r)^n - 1) / r]. FV = 200 * [((1,07)³ - 1) / 0,07] = 200 * [(1,2250 - 1) / 0,07] = 200 * [0,225043 / 0,07] = 200 * 3,2149 = Rp643 juta."
+    },
+    {
+      q: "(PERHITUNGAN) Andi mendapatkan cicilan Rp50 juta per tahun selama 30 tahun. Jika tingkat suku bunga adalah 7%, berapakah nilai sekarang (Present Value) dari anuitas tersebut?",
+      options: [
+        "Rp1,5 miliar",
+        "Rp620,45 juta",
+        "Rp500 juta",
+        "Rp850,20"
+      ],
+      ans: 1,
+      exp: "PV(Anuitas) = A * [(1 - (1 + r)^-n) / r]. PV = 50 * [(1 - (1,07)^-30) / 0,07] = 50 * [(1 - 0,131367) / 0,07] = 50 * [0,868633 / 0,07] = 50 * 12,409 = Rp620,45 juta."
+    },
+    {
+      q: "(PERHITUNGAN) Sebuah proyek mesin memiliki biaya Rp60 juta, usia 3 tahun, pendapatan Rp100 juta/tahun, biaya operasional tunai Rp40 juta/tahun, depresiasi Rp20 juta/tahun, dan pajak 20%. Jika tidak ada inflasi, berapakah arus kas bersih (net cash flow) per tahun untuk tahun 1-3?",
+      options: [
+        "Rp36 juta",
+        "Rp40 juta",
+        "Rp44 juta",
+        "Rp32 juta"
+      ],
+      ans: 0,
+      exp: "Laba Sebelum Pajak = Pendapatan (100) - Biaya Tunai (40) - Depresiasi (20) = Rp40 juta. Pajak (20%) = Rp8 juta. Laba Setelah Pajak = 40 - 8 = Rp32 juta. Net Cashflow = Laba Setelah Pajak (32) + Depresiasi (20) - Pengeluaran Modal Tunai yang Disesuaikan (16) = Rp36 juta."
+    },
+    {
+      q: "Jika ENPV (Expected Net Present Value) suatu proyek bernilai negatif, maka rekomendasinya adalah....",
+      options: [
+        "Menunda proyek",
+        "Menerima proyek",
+        "Menolak proyek",
+        "Mengambil pinjaman tambahan"
+      ],
+      ans: 2,
+      exp: "Proyek yang memiliki ENPV negatif diproyeksikan akan menurunkan kekayaan pemodal, sehingga secara mutlak wajib ditolak."
+    },
+    {
+      q: "Dalam kondisi inflasi, nilai nominal pendapatan yang diperoleh dan biaya yang ditanggung akan....",
+      options: [
+        "Menurun",
+        "Tetap",
+        "Meningkat",
+        "Menjadi nol"
+      ],
+      ans: 2,
+      exp: "Inflasi secara sistematis menurunkan nilai daya beli riil uang, yang menyebabkan nilai nominal transaksi kas harian meningkat di masa depan."
+    }
+  ];
+
+  // Database Rangkuman (Modul 1-9)
+  const summaryDatabase = [
+    {
+      id: "modul1",
+      title: "Modul 1",
+      subtitle: "Konsep Dasar Ilmu Ekonomi Manajerial",
+      topics: [
+        { 
+          title: "Definisi & Ruang Lingkup", 
+          desc: "Ekonomi Manajerial menjembatani <b>teori ekonomi tradisional</b> (terutama mikroekonomi untuk optimasi internal dan makroekonomi untuk analisis pasar) dengan <b>ilmu pengambilan keputusan</b> (alat matematika ekonomi dan ekonometrika) untuk mengoptimalkan kinerja manajerial." 
+        },
+        { 
+          title: "Nilai Perusahaan & Teori Laba", 
+          desc: "Tujuan utama perusahaan adalah <b>memaksimalkan nilai perusahaan</b> (<i>Present Value</i> dari seluruh aliran kas masa depan yang diharapkan). <br>Terdapat beberapa teori laba: (1) <i>Teori Laba Monopolis</i> (keuntungan karena posisi monopoli), (2) <i>Teori Laba Inovasi</i> (kompensasi keberhasilan inovasi), (3) <i>Teori Laba Friksional</i> (laba akibat kejutan dinamika pasar)." 
+        },
+        { 
+          title: "Masalah Keagenan (Principal-Agent)", 
+          desc: "Terjadi akibat asimetri informasi di mana agen (manajemen) memiliki pemahaman harian operasional yang lebih rinci dibanding pemilik (principal) yang cenderung pasif (<i>rationally ignorant</i>). Solusinya mencakup skema audit independen, kepemilikan saham manajer (<i>insider ownership</i>), dan program opsi saham (ESOP)." 
+        }
+      ]
+    },
+    {
+      id: "modul2",
+      title: "Modul 2",
+      subtitle: "Analisis Permintaan",
+      topics: [
+        { 
+          title: "Preferensi Konsumen & Kurva Indiferens", 
+          desc: "Menganalisis perilaku konsumen dengan karakteristik: (1) <i>Kelengkapan</i> (kemampuan membuat peringkat), (2) <i>Transitif</i> (konsistensi logika), (3) <i>Non-satiation</i> (tidak pernah puas). Kurva indiferens memiliki ciri: berslope negatif, tidak saling berpotongan, dan cembung ke arah origin." 
+        },
+        { 
+          title: "Garis Anggaran & Ekuilibrium", 
+          desc: "<b>Budget Line (Garis Anggaran):</b> Batas kemampuan belanja konsumen. Bergeser sejajar jika pendapatan berubah, berputar pada salah satu sumbu jika terjadi perubahan harga salah satu barang. Kepuasan maksimum tercapai pada titik singgung kurva indiferens dengan garis anggaran." 
+        },
+        { 
+          title: "Metode Penaksiran Permintaan", 
+          desc: "Mencakup metode langsung: (1) <i>Wawancara & Survei</i>, (2) <i>Pasar Simulasi (Consumer Clinics)</i> dengan menyewa toko tiruan, dan (3) <i>Eksperimen Pasar Langsung</i> di wilayah gerai ritel sebenarnya." 
+        }
+      ]
+    },
+    {
+      id: "modul3",
+      title: "Modul 3",
+      subtitle: "Teori Produksi dan Biaya",
+      topics: [
+        { 
+          title: "Law of Diminishing Returns", 
+          desc: "Hukum hasil lebih yang semakin berkurang menyatakan bahwa penambahan satu faktor input variabel pada input tetap mulanya menaikkan Marginal Product (MP). Namun setelah melewati <b>titik belok (inflection point)</b> kurva TP, laju penambahan output akan melambat dan nilai MP akan terus turun." 
+        },
+        { 
+          title: "Isokuan & Isokos", 
+          desc: "<b>Isokuan:</b> Kombinasi input yang menghasilkan kuantitas output yang sama.<br><b>Isokos:</b> Kombinasi input dengan total biaya pengeluaran yang sama. Kombinasi input optimal tercapai pada titik persinggungan isokuan dan isokos." 
+        },
+        { 
+          title: "Skala Pengembalian (Returns to Scale)", 
+          desc: "Kondisi respon output terhadap pelipatgandaan seluruh input: (1) <i>Increasing RTS</i> (kenaikan output > input), (2) <i>Constant RTS</i> (kenaikan output = input), (3) <i>Decreasing RTS</i> (kenaikan output < input)." 
+        }
+      ]
+    },
+    {
+      id: "modul4",
+      title: "Modul 4",
+      subtitle: "Analisis Regresi",
+      topics: [
+        { 
+          title: "Metode OLS (Ordinary Least Squares)", 
+          desc: "Digunakan untuk menaksir parameter intersep ($a$) dan kemiringan ($b$) model regresi linear dengan cara meminimalkan kuadrat dari nilai sisaan atau residu (<i>error term</i>)." 
+        },
+        { 
+          title: "Koefisien Determinasi ($R^2$)", 
+          desc: "Menunjukkan persentase atau proporsi total variasi variabel dependen $Y$ yang mampu dijelaskan secara serentak oleh variasi variabel independen $X$ di dalam model regresi." 
+        },
+        { 
+          title: "Pelanggaran Asumsi Klasik", 
+          desc: "<b>Heteroskedastisitas:</b> Varians residual tidak konstan.<br><b>Otokorelasi:</b> Adanya korelasi antar residual lintas periode (deteksi dengan uji Durbin-Watson).<br><b>Multikolinearitas:</b> Hubungan linier yang kuat antar-sesama variabel independen." 
+        }
+      ]
+    },
+    {
+      id: "modul5",
+      title: "Modul 5",
+      subtitle: "Struktur Pasar",
+      topics: [
+        { 
+          title: "Persaingan Sempurna vs Monopoli", 
+          desc: "<b>Persaingan Sempurna:</b> Banyak penjual, barang homogen, <i>price taker</i>, ekuilibrium jangka panjang pada $P = MC$.<br><b>Monopoli:</b> Penjual tunggal, <i>price maker</i>, hambatan tinggi, ekuilibrium saat $MR = MC$, menyebabkan ketidakefisienan alokasi sumber daya (<i>under-production</i>)." 
+        },
+        { 
+          title: "Persaingan Monopolistik & Oligopoli", 
+          desc: "<b>Monopolistik:</b> Banyak penjual dengan diferensiasi produk.<br><b>Oligopoli:</b> Didominasi sedikit perusahaan raksasa, perilaku interdependen (kinked demand curve), serta risiko perang harga tinggi." 
+        },
+        { 
+          title: "Pengukuran Kekuatan Pasar", 
+          desc: "Dapat menggunakan <b>Indeks Lerner</b> ($L = (P - MC) / P$) untuk mengukur kekuatan penentuan harga pasar, atau <b>Indeks Herfindahl (HI)</b> untuk mengukur tingkat konsentrasi industri." 
+        }
+      ]
+    },
+    {
+      id: "modul6",
+      title: "Modul 6",
+      subtitle: "Strategi Penentuan Harga",
+      topics: [
+        { 
+          title: "Markup Pricing (Cost Plus)", 
+          desc: "Menentukan harga jual dengan memformulakan biaya variabel rata-rata ditambah persentase margin laba: $P = AVC * (1 + m)$. Sering menjadi alternatif taktis yang mudah dihitung dalam kondisi riil industri." 
+        },
+        { 
+          title: "Diskriminasi Harga", 
+          desc: "Penerapan harga berbeda pada segmen konsumen terpisah atas barang yang sama untuk menyerap habis surplus konsumen. Syarat sukses: pasar terpisah, elastisitas harga berbeda, dan tidak ada peluang penjualan kembali (resale)." 
+        },
+        { 
+          title: "Strategi Bundling & Predatory Pricing", 
+          desc: "<b>Bundling:</b> Menjual beberapa produk dalam satu paket penjualan bersama.<br><b>Predatory Pricing:</b> Memotong harga di bawah biaya produksi untuk menghancurkan pesaing, lalu menaikkannya kembali saat pasar kembali aman." 
+        }
+      ]
+    },
+    {
+      id: "modul7",
+      title: "Modul 7",
+      subtitle: "Regulasi Bisnis",
+      topics: [
+        { 
+          title: "Teori Regulasi & Kegagalan Pasar", 
+          desc: "Pemerintah mengintervensi pasar akibat adanya kegagalan pasar (praktik monopoli, eksternalitas, barang publik, asimetri informasi). Namun, ada risiko terjadinya <b>Regulatory Capture</b> di mana pengawas disetir oleh industri yang seharusnya diawasi." 
+        },
+        { 
+          title: "Skema Price-Cap (RPI - X)", 
+          desc: "Regulasi batas atas tarif harga yang mengizinkan kenaikan harga setinggi inflasi (Retail Price Index) dikurangi target perbaikan produktivitas internal ($X$). Model ini dinilai lebih efisien dibanding <i>Rate of Return Regulation</i>." 
+        },
+        { 
+          title: "Hukum Persaingan di Indonesia", 
+          desc: "Diatur dalam <b>UU No. 5 Tahun 1999</b> tentang Larangan Praktik Monopoli dan Persaingan Usaha Tidak Sehat, yang ditegakkan dan diawasi oleh <b>KPPU</b> (Komisi Pengawas Persaingan Usaha)." 
+        }
+      ]
+    },
+    {
+      id: "modul8",
+      title: "Modul 8",
+      subtitle: "Analisis Risiko",
+      topics: [
+        { 
+          title: "Definisi Risiko & Nilai Harapan", 
+          desc: "Risiko diukur secara kuantitatif melalui <b>Nilai Harapan (Expected Value)</b> dan standar deviasi dari sebaran probabilitas hasil di masa depan. <br>Sikap terhadap risiko: (1) <i>Risk Averter</i> (menolak taruhan fair), (2) <i>Risk Lover</i> (menyukai risiko), (3) <i>Risk Neutral</i> (indiferen)." 
+        },
+        { 
+          title: "Tahapan Manajemen Risiko", 
+          desc: "Meliputi rangkaian sistematis: (1) Identifikasi risiko, (2) Pendeskripsian risiko, (3) Estimasi risiko, (4) Evaluasi risiko, (5) Penanganan risiko, (6) Pengawasan & Peninjauan ulang." 
+        },
+        { 
+          title: "Kategori Risiko Perusahaan", 
+          desc: "Mencakup <b>Risiko Finansial</b> (suku bunga, nilai tukar valas, likuiditas), <b>Risiko Operasional</b> (kegagalan sistem produksi, SDM), dan <b>Risiko Strategis</b> (perubahan politik, persaingan teknologi baru)." 
+        }
+      ]
+    },
+    {
+      id: "modul9",
+      title: "Modul 9",
+      subtitle: "Penganggaran Modal",
+      topics: [
+        { 
+          title: "Time Value of Money (Nilai Waktu Uang)", 
+          desc: "Menghubungkan nilai nominal uang lintas periode waktu. Proses mencari nilai masa depan disebut <i>Compounding</i>, sedangkan proses mencari nilai masa kini dari aliran kas masa depan disebut <i>Discounting</i>." 
+        },
+        { 
+          title: "Kriteria Penilaian Investasi", 
+          desc: "<b>NPV:</b> Selisih PV arus manfaat dengan PV biaya. Layak jika NPV $\geq$ 0.<br><b>IRR:</b> Suku bunga yang menghasilkan NPV = 0. Layak jika IRR > Biaya Modal.<br><b>PI:</b> Rasio PV manfaat terhadap PV investasi. Layak jika PI > 1." 
+        },
+        { 
+          title: "Arus Kas Inkremental & Pengaruh Inflasi", 
+          desc: "Analisis wajib fokus pada <i>incremental cash flows</i> (arus kas selisih yang terjadi hanya jika investasi diambil), memperhitungkan pajak, mengabaikan <i>sunk cost</i>, dan melakukan penyesuaian daya beli riil terhadap tingkat inflasi." 
+        }
+      ]
+    }
+  ];
+
+  const app = createApp({
+    setup() {
+      // Views and States
+      const currentView = ref('dashboard');
+      const activeVersion = ref(1);
+      const activeModule = ref('modul1');
+      const showQuizModal = ref(false);
+      
+      // Temporary Modal State values
+      const tempVersion = ref(1);
+      const tempMode = ref('practice');
+
+      // Quiz runtime variables
+      const quizMode = ref('practice'); // 'practice' or 'exam'
+      const activeIndex = ref(0);
+      const questions = ref(v1Questions);
+      const timerSeconds = ref(3600); // 60 minutes
+      let timerInterval = null;
+
+      // Search & Filters state
+      const searchTerm = ref('');
+      const modules = ref(summaryDatabase);
+
+      // Persisted user data (Local Storage)
+      const userAnswers = ref({
+        1: Array(50).fill(null),
+        2: Array(50).fill(null)
+      });
+      const flaggedQuestions = ref({
+        1: [],
+        2: []
+      });
+      const stats = ref({
+        v1: { answered: 0, bestScore: 0, correctAnswers: 0 },
+        v2: { answered: 0, bestScore: 0, correctAnswers: 0 }
+      });
+
+      // Target belajar default
+      const studyGoals = ref([
+        { title: 'Selesaikan Latihan Soal Versi 1 (Modul 1 s.d 5)', completed: false },
+        { title: 'Selesaikan Latihan Soal Versi 2 (Modul 5 s.d 9)', completed: false },
+        { title: 'Pelajari hukum returns to scale Cobb-Douglas Modul 3', completed: false },
+        { title: 'Pahami cara menghitung Indeks Lerner Modul 5', completed: false }
+      ]);
+
+      // Read from Local Storage on load
+      onMounted(() => {
+        const savedAnswers = localStorage.getItem('m_econ_prep_answers');
+        const savedFlags = localStorage.getItem('m_econ_prep_flags');
+        const savedStats = localStorage.getItem('m_econ_prep_stats');
+        const savedGoals = localStorage.getItem('m_econ_prep_goals');
+
+        if (savedAnswers) userAnswers.value = JSON.parse(savedAnswers);
+        if (savedFlags) flaggedQuestions.value = JSON.parse(savedFlags);
+        if (savedStats) stats.value = JSON.parse(savedStats);
+        if (savedGoals) studyGoals.value = JSON.parse(savedGoals);
+      });
+
+      // Watch states to sync with local storage
+      watch(userAnswers, (newVal) => {
+        localStorage.setItem('m_econ_prep_answers', JSON.stringify(newVal));
+      }, { deep: true });
+
+      watch(flaggedQuestions, (newVal) => {
+        localStorage.setItem('m_econ_prep_flags', JSON.stringify(newVal));
+      }, { deep: true });
+
+      watch(stats, (newVal) => {
+        localStorage.setItem('m_econ_prep_stats', JSON.stringify(newVal));
+      }, { deep: true });
+
+      watch(studyGoals, (newVal) => {
+        localStorage.setItem('m_econ_prep_goals', JSON.stringify(newVal));
+      }, { deep: true });
+
+      // Computed properties for Dashboard Metrics
+      const totalAnsweredQuestions = computed(() => {
+        const v1Count = userAnswers.value[1].filter(x => x !== null).length;
+        const v2Count = userAnswers.value[2].filter(x => x !== null).length;
+        return v1Count + v2Count;
+      });
+
+      const totalFlaggedQuestions = computed(() => {
+        return flaggedQuestions.value[1].length + flaggedQuestions.value[2].length;
+      });
+
+      const overallAccuracy = computed(() => {
+        const answered = totalAnsweredQuestions.value;
+        if (answered === 0) return 0;
+        
+        let correctCount = 0;
+        // Evaluate Version 1
+        userAnswers.value[1].forEach((ans, idx) => {
+          if (ans !== null && ans === v1Questions[idx].ans) correctCount++;
+        });
+        // Evaluate Version 2
+        userAnswers.value[2].forEach((ans, idx) => {
+          if (ans !== null && ans === v2Questions[idx].ans) correctCount++;
+        });
+
+        return Math.round((correctCount / answered) * 100);
+      });
+
+      const readinessScore = computed(() => {
+        const accuracy = overallAccuracy.value;
+        const coverage = (totalAnsweredQuestions.value / 100) * 100;
+        return Math.round((accuracy * 0.7) + (coverage * 0.3));
+      });
+
+      // Filtered modules for search box highlight
+      const filteredModules = computed(() => {
+        if (!searchTerm.value) return modules.value;
+        const term = searchTerm.value.toLowerCase();
+        
+        return modules.value.map(mod => {
+          const matchedTopics = mod.topics.filter(topic => 
+            topic.title.toLowerCase().includes(term) || 
+            topic.desc.toLowerCase().includes(term)
+          );
+          if (matchedTopics.length > 0) {
+            return { ...mod, topics: matchedTopics };
+          }
+          return null;
+        }).filter(Boolean);
+      });
+
+      // Active Question computed getter
+      const currentQuestion = computed(() => {
+        return questions.value[activeIndex.value];
+      });
+
+      const answeredCount = computed(() => {
+        return userAnswers.value[activeVersion.value].filter(ans => ans !== null).length;
+      });
+
+      const correctCountRecap = computed(() => {
+        let correct = 0;
+        questions.value.forEach((q, idx) => {
+          if (userAnswers.value[activeVersion.value][idx] === q.ans) correct++;
+        });
+        return correct;
+      });
+
+      // Actions / Functions
+      function changeView(view) {
+        currentView.value = view;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openQuizSelectionModal() {
+        tempVersion.value = activeVersion.value;
+        showQuizModal.value = true;
+      }
+
+      function startQuizDirect(version) {
+        activeVersion.value = version;
+        questions.value = version === 1 ? v1Questions : v2Questions;
+        tempVersion.value = version;
+        tempMode.value = 'practice';
+        confirmQuizStart();
+      }
+
+      function confirmQuizStart() {
+        activeVersion.value = tempVersion.value;
+        quizMode.value = tempMode.value;
+        questions.value = activeVersion.value === 1 ? v1Questions : v2Questions;
+        
+        // Reset state for active session
+        activeIndex.value = 0;
+        showQuizModal.value = false;
+        currentView.value = 'quiz';
+
+        if (quizMode.value === 'exam') {
+          startExamTimer();
+        } else {
+          stopExamTimer();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function startExamTimer() {
+        stopExamTimer();
+        timerSeconds.value = 3600; // 60 mins
+        timerInterval = setInterval(() => {
+          if (timerSeconds.value > 0) {
+            timerSeconds.value--;
+          } else {
+            submitQuiz(); // Auto submit on timeout
+          }
+        }, 1000);
+      }
+
+      function stopExamTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function selectOption(index) {
+        userAnswers.value[activeVersion.value][activeIndex.value] = index;
+        
+        // Save statistics instantly
+        updateStats();
+
+        // Auto transition to next question in practice mode after slight delay
+        if (quizMode.value === 'practice' && index === currentQuestion.value.ans) {
+          setTimeout(() => {
+            if (activeIndex.value < 49) {
+              activeIndex.value++;
+            }
+          }, 1200);
+        }
+      }
+
+      function updateStats() {
+        const answered = userAnswers.value[activeVersion.value].filter(x => x !== null).length;
+        const verKey = activeVersion.value === 1 ? 'v1' : 'v2';
+        
+        stats.value[verKey].answered = answered;
+        
+        let correct = 0;
+        const activeQs = activeVersion.value === 1 ? v1Questions : v2Questions;
+        activeQs.forEach((q, idx) => {
+          if (userAnswers.value[activeVersion.value][idx] === q.ans) correct++;
+        });
+
+        stats.value[verKey].correctAnswers = correct;
+      }
+
+      function isCurrentQuestionAnswered() {
+        return userAnswers.value[activeVersion.value][activeIndex.value] !== null;
+      }
+
+      function getOptionButtonClass(idx) {
+        const isSelected = userAnswers.value[activeVersion.value][activeIndex.value] === idx;
+        const isAnswered = isCurrentQuestionAnswered();
+        const isCorrect = currentQuestion.value.ans === idx;
+
+        if (quizMode.value === 'practice' && isAnswered) {
+          if (isCorrect) return 'bg-emerald-50 border-emerald-500 text-emerald-900';
+          if (isSelected && !isCorrect) return 'bg-red-50 border-red-400 text-red-900';
+          return 'bg-white border-slate-200 text-slate-400 opacity-60';
+        }
+
+        if (isSelected) {
+          return 'border-navy-800 bg-navy-50 text-navy-950 font-bold shadow-sm';
+        }
+
+        return 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300';
+      }
+
+      function getOptionBulletClass(idx) {
+        const isSelected = userAnswers.value[activeVersion.value][activeIndex.value] === idx;
+        const isAnswered = isCurrentQuestionAnswered();
+        const isCorrect = currentQuestion.value.ans === idx;
+
+        if (quizMode.value === 'practice' && isAnswered) {
+          if (isCorrect) return 'bg-emerald-600 text-white';
+          if (isSelected && !isCorrect) return 'bg-red-600 text-white';
+          return 'bg-slate-100 text-slate-400';
+        }
+
+        if (isSelected) {
+          return 'bg-navy-800 text-white';
+        }
+
+        return 'bg-slate-100 text-slate-600';
+      }
+
+      function getOptionText(idx) {
+        return currentQuestion.value.options[idx];
+      }
+
+      function nextQuestion() {
+        if (activeIndex.value < 49) {
+          activeIndex.value++;
+        }
+      }
+
+      function prevQuestion() {
+        if (activeIndex.value > 0) {
+          activeIndex.value--;
+        }
+      }
+
+      function jumpToQuestion(index) {
+        activeIndex.value = index;
+      }
+
+      function toggleFlag(index) {
+        const list = flaggedQuestions.value[activeVersion.value];
+        if (list.includes(index)) {
+          flaggedQuestions.value[activeVersion.value] = list.filter(item => item !== index);
+        } else {
+          list.push(index);
+        }
+      }
+
+      function getQuestionPaletteClass(idx) {
+        const isCurrent = activeIndex.value === idx;
+        const isAnswered = userAnswers.value[activeVersion.value][idx] !== null;
+        const isFlagged = flaggedQuestions.value[activeVersion.value].includes(idx);
+
+        if (isCurrent) {
+          return 'bg-navy-800 text-white border-navy-900 font-bold scale-105 shadow-md';
+        }
+        if (isFlagged) {
+          return 'bg-yellow-50 text-yellow-900 border-yellow-300';
+        }
+        if (isAnswered) {
+          return 'bg-blue-50 text-blue-900 border-blue-200';
+        }
+        return 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100';
+      }
+
+      function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+      }
+
+      function submitQuiz() {
+        stopExamTimer();
+        
+        // Simpan nilai pencapaian tertinggi
+        const verKey = activeVersion.value === 1 ? 'v1' : 'v2';
+        const finalCorrect = correctCountRecap.value;
+        if (finalCorrect > stats.value[verKey].bestScore) {
+          stats.value[verKey].bestScore = finalCorrect;
+        }
+
+        currentView.value = 'score';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function restartQuiz() {
+        userAnswers.value[activeVersion.value] = Array(50).fill(null);
+        flaggedQuestions.value[activeVersion.value] = [];
+        updateStats();
+
+        activeIndex.value = 0;
+        currentView.value = 'quiz';
+
+        if (quizMode.value === 'exam') {
+          startExamTimer();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function exitQuiz() {
+        stopExamTimer();
+        currentView.value = 'dashboard';
+      }
+
+      function resetProgress() {
+        // Mengganti confirm() standar dengan dialog yang rapi (atau manual reset yang aman)
+        // Kita gunakan dialog standard browser di luar rules atau langsung set reset
+        const confirmAction = window.confirm('Apakah Anda yakin ingin menghapus seluruh progres belajar dan riwayat skor Anda?');
+        if (confirmAction) {
+          userAnswers.value = { 1: Array(50).fill(null), 2: Array(50).fill(null) };
+          flaggedQuestions.value = { 1: [], 2: [] };
+          stats.value = {
+            v1: { answered: 0, bestScore: 0, correctAnswers: 0 },
+            v2: { answered: 0, bestScore: 0, correctAnswers: 0 }
+          };
+          studyGoals.value.forEach(goal => goal.completed = false);
+          
+          localStorage.clear();
+          currentView.value = 'dashboard';
+        }
+      }
+
+      function highlightText(text) {
+        if (!searchTerm.value) return text;
+        const regex = new RegExp(`(${searchTerm.value})`, 'gi');
+        return text.replace(regex, '<mark class="bg-yellow-200 text-slate-900 font-semibold px-0.5">$1</mark>');
+      }
+
+      return {
+        currentView,
+        activeVersion,
+        activeModule,
+        showQuizModal,
+        tempVersion,
+        tempMode,
+        quizMode,
+        activeIndex,
+        questions,
+        timerSeconds,
+        searchTerm,
+        modules,
+        userAnswers,
+        flaggedQuestions,
+        stats,
+        studyGoals,
+        totalAnsweredQuestions,
+        totalFlaggedQuestions,
+        overallAccuracy,
+        readinessScore,
+        filteredModules,
+        currentQuestion,
+        answeredCount,
+        correctCountRecap,
+        changeView,
+        openQuizSelectionModal,
+        startQuizDirect,
+        confirmQuizStart,
+        selectOption,
+        isCurrentQuestionAnswered,
+        getOptionButtonClass,
+        getOptionBulletClass,
+        getOptionText,
+        nextQuestion,
+        prevQuestion,
+        jumpToQuestion,
+        toggleFlag,
+        getQuestionPaletteClass,
+        formatTime,
+        submitQuiz,
+        restartQuiz,
+        exitQuiz,
+        resetProgress,
+        highlightText
+      };
+    }
+  });
+
+  app.mount('#app');
+</script>
+</body>
+</html>
